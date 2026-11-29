@@ -1,0 +1,121 @@
+/* SYNQ design tokens — DESIGN-SYSTEM.md §6 */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --canvas: #f6f7fb;
+  --surface: #ffffff;
+  --surface-inset: #eef0f8;
+  --text-primary: #181c3a;
+  --text-secondary: #5a6182;
+  --border-subtle: #e2e6f3;
+  --border-control: #7c85a5;
+  --edge-tactile: #cfd5e8;
+  --action: #2563eb;
+  --action-hover: #1d4ed8;
+  --action-edge: #1e40af;
+  --on-action: #ffffff;
+  --action-wash: #eff6ff;
+  --marker: #f27d38;
+  --marker-wash: #fff0e6;
+  --marker-text: #a8480f;
+  --marker-edge: #b85116;
+  --on-marker: #152b50;
+  --success: #17724e;
+  --success-wash: #e8f7f1;
+  --error: #b2344f;
+  --error-wash: #fdeef2;
+  --brand-deep: #152b50;
+  --on-brand-deep: #f8fafc;
+  --marker-on-deep: #ff9b61;
+  --focus-ring: #1d4ed8;
+  --shadow-dialog: 0 16px 48px rgb(0 0 0 / 0.18);
+  --shadow-float: 0 4px 12px rgb(0 0 0 / 0.1);
+  --scrim: rgb(24 28 58 / 0.4);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #111428;
+  --surface: #1a1f3d;
+  --surface-inset: #23294f;
+  --text-primary: #f8fafc;
+  --text-secondary: #b4bbd8;
+  --border-subtle: #2e3666;
+  --border-control: #7480af;
+  --edge-tactile: #0b0d1c;
+  --action: #79aeff;
+  --action-hover: #9cc3ff;
+  --action-edge: #365fa8;
+  --on-action: #111428;
+  --action-wash: #192f50;
+  --marker: #ff9b61;
+  --marker-wash: #3d2a24;
+  --marker-text: #ff9b61;
+  --marker-edge: #a85c32;
+  --on-marker: #111428;
+  --success: #72dbaf;
+  --success-wash: #173b31;
+  --error: #ff9ab0;
+  --error-wash: #432333;
+  --focus-ring: #9cc3ff;
+  --shadow-dialog: 0 16px 48px rgb(0 0 0 / 0.35);
+  --shadow-float: 0 4px 12px rgb(0 0 0 / 0.3);
+  --scrim: rgb(0 0 0 / 0.55);
+}
+
+:root {
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+
+  --radius-stamp: 6px;
+  --radius-small: 8px;
+  --radius-control: 12px;
+  --radius-inset: 16px;
+  --radius-card: 22px;
+  --radius-stage: 24px;
+  --radius-pill: 999px;
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-flip: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-hover: 140ms;
+  --t-press: 100ms;
+  --t-drawer: 220ms;
+  --t-reveal: 200ms;
+  --t-flip: 400ms;
+  --t-progress: 300ms;
+
+  --sidebar-w: 256px;
+  --rail-w: 72px;
+  --topbar-h: 64px;
+  --panel-w: 360px;
+}
+
+[data-motion='reduce'] {
+  --t-hover: 0ms;
+  --t-press: 0ms;
+  --t-drawer: 0ms;
+  --t-reveal: 0ms;
+  --t-flip: 0ms;
+  --t-progress: 0ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-hover: 0ms;
+    --t-press: 0ms;
+    --t-drawer: 0ms;
+    --t-reveal: 0ms;
+    --t-flip: 0ms;
+    --t-progress: 0ms;
+  }
+}
