@@ -115,3 +115,29 @@ npm ls vite vitest --depth=1
 vite@5.4.21
 vitest@4.1.12 -> vite@8.4.0
 ```
+
+### 0.4
+
+```text
+npm run build
+✓ built in 2.82s
+
+npm test
+ℹ tests 20
+ℹ pass 20
+ℹ fail 0
+Test Files 1 passed (1)
+Tests 36 passed (36)
+
+node scripts/check-copy.mjs
+Copy checks passed: 23 references across 28 source files; plural, interpolation and accessibility labels verified.
+
+node scripts/browser-check.mjs docs/phase-0-screenshots/0.4
+dark 1440px: background rgb(14, 19, 48); self-hosted UI font; no horizontal overflow
+dark 375px: background rgb(14, 19, 48); self-hosted UI font; no horizontal overflow
+light 1440px: background rgb(244, 245, 251); self-hosted UI font; no horizontal overflow
+light 375px: background rgb(244, 245, 251); self-hosted UI font; no horizontal overflow
+Reduced motion: all four durations are 0ms.
+```
+
+Token captures are intermediate, on the inherited screens, not a screen-design approval. The final heading-only captures supersede them. Empty-course/reference comparisons are performed after the fixture task 0.6, preserving task order.

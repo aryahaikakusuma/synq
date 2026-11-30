@@ -54,6 +54,8 @@ Read with `AGENTS.md`, `PRODUCT.md`, `IA.md`, `DESIGN.md` and `TASTE.md`.
 
 - 0.3: Added pure, clock-injected scoring/status/readiness/Next step functions and 36 Vitest tests. Normalization derives 85 / 55 / +30 / Gap found. Build passed (3.24s), 17 Node tests and 36 Vitest tests passed, copy check passed (23 references across 28 files).
 
+- 0.4: Replaced tokens from DESIGN frontmatter, added reduced-motion zeroing and the self-hosted mono 600 weight. The legacy preference default is now dark. Build passed (2.82s); 20 Node tests and 36 Vitest tests passed; copy check passed. Browser checks passed at 1440/375 in both themes and confirmed all motion durations zero under reduced motion. These intermediate captures still show the old app; 0.5 disconnects it. Empty-course/reference comparisons wait for the ordered fixture task 0.6.
+
 ## Gotchas
 
 - The harness opened the parent workspace, not the nested app repository. The first document reads failed and impeccable context inspected that parent. Located the six documents, read them in order, checked the nested repository was clean on `main`, and moved the session into `synq-study-app` before editing app files. Do not infer missing product context from the parent folder.

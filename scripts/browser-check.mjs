@@ -1,0 +1,81 @@
+// Dependency-free local browser verification via Chrome's DevTools protocol.
+// Uses a disposable profile inside ignored node_modules; never your browser profile.
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const origin = process.env.SYNQ_CHECK_URL ?? 'http://127.0.0.1:5173';
+assert.ok(['127.0.0.1', 'localhost'].includes(new URL(origin).hostname));
+const output = process.argv[2] ?? 'docs/phase-0-screenshots/checkpoint';
+const chrome = spawn(process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', [
+  '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0',
+  `--user-data-dir=${resolve('node_modules/.cache/synq-browser')}`, 'about:blank',
+], { stdio: ['ignore', 'ignore', 'pipe'] });
+let socket;
+try {
+  const endpoint = await new Promise((resolveEndpoint, reject) => {
+    const timeout = setTimeout(() => reject(new Error('Chrome did not start')), 15000);
+    chrome.on('error', reject);
+    chrome.stderr.on('data', (data) => {
+      const match = data.toString().match(/DevTools listening on (ws:\/\/\S+)/);
+      if (match) { clearTimeout(timeout); resolveEndpoint(match[1]); }
+    });
+  });
+  socket = new WebSocket(endpoint);
+  await new Promise((resolveOpen, reject) => { socket.onopen = resolveOpen; socket.onerror = reject; });
+  let sequence = 0;
+  const pending = new Map();
+  socket.onmessage = ({ data }) => {
+    const message = JSON.parse(data);
+    if (!message.id) return;
+    const request = pending.get(message.id);
+    pending.delete(message.id);
+    if (message.error) request.reject(new Error(JSON.stringify(message.error)));
+    else request.resolve(message.result);
+  };
+  function send(method, params = {}, sessionId) {
+    return new Promise((resolveCall, reject) => {
+      const id = ++sequence;
+      pending.set(id, { resolve: resolveCall, reject });
+      socket.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
+    });
+  }
+  const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
+  const call = (method, params) => send(method, params, sessionId);
+  const evaluate = async (expression) => {
+    const result = await call('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+    if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails));
+    return result.result.value;
+  };
+  await call('Page.enable');
+  await call('Runtime.enable');
+  await call('Page.navigate', { url: origin });
+  await evaluate(`new Promise(resolve => {
+    const ready = () => { if (document.querySelector('h1')) resolve(); else requestAnimationFrame(ready); }; ready();
+  })`);
+  await evaluate('document.fonts.ready.then(() => true)');
+  for (const theme of ['dark', 'light']) {
+    await evaluate(`document.documentElement.dataset.theme = '${theme}'`);
+    for (const [width, height] of [[1440, 900], [375, 812]]) {
+      await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+      await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+      const style = await evaluate(`({ background: getComputedStyle(document.body).backgroundColor, font: getComputedStyle(document.body).fontFamily, overflow: document.documentElement.scrollWidth > innerWidth })`);
+      assert.equal(style.background, theme === 'dark' ? 'rgb(14, 19, 48)' : 'rgb(244, 245, 251)');
+      assert.ok(style.font.includes('Plus Jakarta Sans'));
+      assert.equal(style.overflow, false);
+      const { data } = await call('Page.captureScreenshot', { format: 'png' });
+      mkdirSync(output, { recursive: true });
+      writeFileSync(resolve(output, `${theme}-${width}.png`), Buffer.from(data, 'base64'));
+      console.log(`${theme} ${width}px: background ${style.background}; self-hosted UI font; no horizontal overflow`);
+    }
+  }
+  await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  assert.deepEqual(await evaluate(`['--motion-fast', '--motion-base', '--motion-reveal', '--motion-stagger'].map(token => getComputedStyle(document.documentElement).getPropertyValue(token).trim())`), ['0ms', '0ms', '0ms', '0ms']);
+  console.log('Reduced motion: all four durations are 0ms.');
+  await send('Browser.close');
+} finally {
+  socket?.close();
+  chrome.kill();
+}
