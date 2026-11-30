@@ -4,8 +4,7 @@ These rules extend the user-scope instructions for this repository. Where they c
 
 ## Branches
 
-- `main`: the original prototype (Indonesian UI, session-first). Do not build on it directly.
-- `design/foundation`: the foundation documents and the next build. Work here unless Heika names another branch.
+- `main`: the original prototype code (Indonesian UI, session-first) plus the foundation documents. Start each build task on a short-lived branch from `main` (e.g. `build/path`) unless Heika names another branch.
 - `archive/ia-v3-attempt` (local only): an abandoned attempt. Do not merge it. You may copy specific pieces from it, and only when the task asks:
   - the English copy module (`src/copy/en.js`)
   - the copy and disclaimer check scripts (`scripts/`)

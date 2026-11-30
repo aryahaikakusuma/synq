@@ -19,5 +19,5 @@ npm run dev
 
 ## Prototype limits
 
-- `main` holds the original Indonesian, session-first prototype. The foundation describes the next build.
+- The code on `main` is still the original Indonesian, session-first prototype. The foundation documents describe the next build.
 - No backend, no real source processing, no AI generation, no computed estimates. Demo values are authored scenario data.
