@@ -19,6 +19,7 @@ These rules extend the user-scope instructions for this repository. Where they c
 | `TASTE.md` | feel, principles, the failure log, the pre-flight checklist |
 | `docs/foundation/STRATEGY-BRIEF.md` | the reasoning behind the foundation |
 | `docs/reference/` | the original design system and visual references (evidence, not authority) |
+| `docs/ROADMAP.md` | build phases, gates and the Phase 0 task list |
 
 Each file wins for the thing it owns. Do not invent educational claims, source excerpts, research results or validation numbers.
 

@@ -1,0 +1,46 @@
+# SYNQ Build Roadmap
+
+Date: 2026-11-30. Scope: the frontend, built static first. The LLM architecture comes after the frontend is approved.
+
+Read with `AGENTS.md`, `PRODUCT.md`, `IA.md`, `DESIGN.md` and `TASTE.md`.
+
+## How every phase runs
+
+1. **A fresh agent session per phase.** A clean context keeps old habits out, and skills load once per session.
+2. **One branch per phase from `main`.** Name it `build/<n>-<name>`. Make one commit per task, and merge to `main` only after Heika passes the gate.
+3. **The TASTE.md §5 checklist before every screen commit.**
+4. **Variants** live on a development-only route and are deleted before commit.
+5. **Heika approves** every push, every new dependency, and anything outside the repo.
+
+## Phases
+
+| Phase | Focus | Output | Skills | Gate (Heika) |
+|---|---|---|---|---|
+| **0. Code foundation** | Groundwork, no new screens | See the Phase 0 detail below | impeccable | Build and checks pass; the app renders dark with the right fonts; every IA route resolves |
+| **1. Shell** | Quizlet-style navigation | Sidebar, top bar, Home (Continue card, courses row), Your courses, course header with section pills and exam chip, Ask SYNQ pill | impeccable, design-taste-frontend | Screenshots at 1440 and 375, on an empty course and on the reference workspace |
+| **2. Path + Concept sheet** | Signature moment 1 | Units and stations, concept glyphs, status marks, the you-are-here ring, the Next step card, the vertical mobile Path; the Concept sheet with the calibration pair and key ideas | impeccable (`shape`, then `generate` 2-3 variants), frontend-design | **Heika picks a variant. The visual direction locks here.** |
+| **3. Setup survey** | Signature moment 2 | Seven one-question steps, the estimate dial, Measure with confidence and "Your thinking", the Path reveal transition | impeccable, frontend-design | Clickable from "New course" to the revealed Path |
+| **4. Learning flow (LearnHarness)** | The core of the product | Teach from a goal: plan strip, Predict → Explain → Check, Recovery ladder, Ask and Cite side questions, Session summary with status changes | impeccable | The one-minute story works: Normalization 85 → 55 → Reteach → the gap shrinks |
+| **5. Practice and checks** | Independent evidence | Practice with one problem at a time (Conclude, Next problem), Review cards, Exam check, Exam sheet | impeccable | Every session kind runs end to end |
+| **6. Supporting screens** | Completeness | Calibration, Sources and the Source reader, History, Settings, Help, Landing (`/welcome`) | impeccable, design-taste-frontend (landing) | Every link works; no dead ends |
+| **7. Finish** | Quality | `adapt` (375 px, rail, drawer), `harden` (IA §9), `audit` (a11y, contrast), the design-taste audit, `polish`, then `document` (refresh) to turn DESIGN.md from seed into record, and the finish-reviewer | all three | Ready to present |
+| **8. LLM architecture** | After frontend approval | Generation provider, backend and source processing design; replaces the content-module functions from Phase 0 | planner agent | Heika's decision |
+
+## Why this order
+
+- **Phases 0 and 1 come first** because every screen depends on tokens, routes and the shell.
+- **Phases 2 and 3 are the signature moments.** The visual direction locks in Phase 2, early, so the stiffness problem cannot return late.
+- **Phase 4 needs the Path**, because the plan strip and the summary update it.
+- **The landing page comes last**, since it shows the finished product.
+- **The LLM architecture plugs into the content-module seam** created in Phase 0.
+
+## Phase 0 detail
+
+| Task | What | Source |
+|---|---|---|
+| 0.1 | Port the English copy module and the copy check script. Retarget the banned-word list to AGENTS.md. Drop the scenario-related checks. | `archive/ia-v3-attempt`: `src/copy/en.js`, `scripts/check-copy.mjs` |
+| 0.2 | **Content module.** Reshape the course content into the IA §2 model: Course, Unit, Concept, Item, KeyIdea, Exam, plus the reference workspace's Evidence. Dates are relative to today. Expose one small function per generation need: `getConcepts`, `getProbes`, `getExplanation`, `getCheck`, `getRecovery`, `getProblems`, `getKeyIdeas`, `answerSideQuestion`. | `src/data/content.js` and the archive's `en.js` content |
+| 0.3 | **Derived state as pure functions:** status, mastery, SYNQ estimate, gap, readiness, Next step (IA §3, §5.2), computed from the reference Evidence | IA §3, Product Document §4.3 |
+| 0.4 | **Tokens.** Rewrite `src/styles/tokens.css` from the DESIGN.md frontmatter, dark default plus light. Keep the font loading. | DESIGN.md |
+| 0.5 | **Route skeleton** for IA §5, with redirects from the old routes. Each new route renders its screen name and nothing else, until its phase builds it. | IA §5, §11 of the old routes |
+| 0.6 | A development-only state fixture loader, excluded from the production build | IA §10 |
