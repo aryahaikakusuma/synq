@@ -36,12 +36,13 @@ Everything else gets out of the way.
 2. **Fill groups, lines separate only when they must.** Tonal steps do the grouping. A border is a last resort (inputs, the citation stamp).
 3. **Press means edge; information means flat.** The 4 px tactile edge is a promise that something can be pressed. Never break that promise.
 4. **Big numbers, small words.** Estimates are the loudest type on the screen. Labels around them are short and quiet.
-5. **Status is a shape before it is a word.** Marks carry status on the Path. Words appear on focus and in the Concept sheet.
+5. **Status is a shape before it is a word.** Marks carry status on the Roadmap and in the course nav. Words appear on focus and on the topic result.
 6. **Recompose; don't patch.** When a screen feels wrong, rebuild its composition. Stacking one more block on top is the failure mode.
 7. **Show it, don't explain it.** A caption explaining the layout means the layout failed.
 8. **The product is real inside the UI.** Build status lives in README and docs, never on screen. No state switchers or debug controls ship.
 9. **Motion only where meaning changes.** Signature moments move; everything else simply responds.
-10. **Familiar beats clever in the shell; distinct beats familiar at the Path and the reveal.** Spend boldness in those two places only.
+10. **Familiar beats clever in the shell; distinct beats familiar at the Roadmap and the reveal.** Spend boldness in those two places only.
+11. **Room on demand.** Side panes are help, not furniture. Reading and quizzing get the full width whenever the student wants it.
 
 ---
 
@@ -97,6 +98,7 @@ Each entry records what we saw, why it happened, and the rule that now prevents 
 - [ ] Button labels fit on one line at 1280 px and at 375 px.
 - [ ] Status is understandable without colour.
 - [ ] Checked on an empty course and on the reference workspace, at 1440 px and 375 px, in dark and light.
+- [ ] Inside a course: checked with both side panes open, both closed, and each one alone; nothing overlaps and the centre stays readable.
 - [ ] Reduced motion gives the same information instantly.
 - [ ] Variants, dev routes, state switchers and debug UI are gone from the product build.
 
@@ -111,5 +113,5 @@ Each entry records what we saw, why it happened, and the rule that now prevents 
   - `polish` last
   - `document` (refresh) after the first full build to turn DESIGN.md from seed into record
 - **design-taste-frontend** is an independent audit of the landing page and the signature moments: em-dash, eyebrow, duplicate CTA, wrap and anti-tell checks. It never rewrites tokens.
-- **frontend-design** is the "remove one accessory" self-critique on the Path and the calibration reveal: one bold idea, everything else quiet.
+- **frontend-design** is the "remove one accessory" self-critique on the Roadmap and the calibration reveal: one bold idea, everything else quiet.
 - When a design choice has two or three good answers, show variants and let Heika pick. Never pick silently, and never ship the variants.

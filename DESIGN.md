@@ -163,7 +163,7 @@ components:
 
 ## Overview
 
-**Creative north star: The Night Desk Path.** It is a student's evening study session, seen through a familiar library shell (Quizlet), with a course drawn as a road to the exam (Brilliant). One signature moment sits at the centre: your estimate and your evidence, placed side by side, with the gap between them drawn as a measured span.
+**Creative north star: The Night Desk Roadmap.** It is a student's evening study session in a NotebookLM-style workspace: a familiar library shell (Quizlet), a course drawn as a road to the exam (Brilliant), topics read like documentation (GitBook), and tools on the side. One signature moment sits at the centre: your estimate and your evidence, placed side by side, with the gap between them drawn as a measured span.
 
 **Physical scene.** A student on a laptop at night in a dorm room or library, plus a projector in a bright judging room. Dark-first serves the evening. The contrast floors below are chosen so the dark theme survives a washed-out projector. Light is a derived theme with the same hierarchy.
 
@@ -180,13 +180,13 @@ components:
 - dashed citation stamps
 - mono numerals for every estimate
 
-**Spend boldness in two places only.** The calibration reveal and the Path get the craft budget. Everything else is quiet, familiar library UI.
+**Spend boldness in two places only.** The calibration reveal and the Roadmap get the craft budget. The topic page is calm, excellent reading. Everything else is quiet, familiar library UI.
 
 **Dials** (from the taste skill, for app surfaces):
 
 | Dial | Value | Meaning |
 |---|---|---|
-| Variance | 5 | familiar shell, expressive Path and reveal |
+| Variance | 5 | familiar shell, expressive Roadmap and reveal |
 | Motion | 5 | quiet everywhere, choreographed signature moments |
 | Density | 4 | airy daily-app spacing |
 
@@ -201,12 +201,12 @@ The landing page runs at 7 / 6 / 3.
 | Token | Role | Rule |
 |---|---|---|
 | `ink-night` | page ground | the only full-bleed colour in the app |
-| `ink-raised` | panels, sidebar, cards, stations, choice tiles | grouping is done by fill, not by outline |
+| `ink-raised` | side panes (course nav, Tools), cards, stations, choice tiles | grouping is done by fill, not by outline |
 | `ink-lifted` | hover, inputs, secondary buttons, the focus station | one step up from raised |
 | `ink-selected` | selected rows, pressed tiles | never used for text backgrounds below `chalk-soft` |
 | `ink-edge` | the 4 px lower edge on pressables | shape, not shadow |
 | `chalk` / `chalk-soft` / `chalk-faint` | text tiers | faint only on `ink-night` and `ink-raised` (meta, timestamps) |
-| `line-control` | the rare outline: inputs on focus, dashed citation, unselected radio | ≥ 3:1 on raised and lifted. The only other outlines in the system are the active section pill (2 px chalk) and selected or checked answer options. |
+| `line-control` | the rare outline: inputs on focus, dashed citation, unselected radio | ≥ 3:1 on raised and lifted. The only other outlines in the system are the active filter pill (2 px chalk) and selected or checked answer options. |
 | `signal-blue` | primary action fill, selected pill indicator, progress fill, SYNQ estimate marker | exactly one blue-filled button per screen |
 | `signal-blue-text` | links and blue text on dark | |
 | `you-orange` | "you": Your estimate marker, the you-are-here ring on the focus station, citation dot, the gap span's start, and the Gap found mark (a gap is your estimate running ahead of your evidence) | never a button, never a warning, never text on `ink` (use `you-orange-text`). The you-are-here ring is always the largest orange element on screen. |
@@ -266,9 +266,9 @@ The landing page runs at 7 / 6 / 3.
 
 | Role | Use |
 |---|---|
-| display | Landing hero, the survey question, the Path reveal |
-| headline | Page titles (Home, Your courses, course name) |
-| title | Panel and unit titles, Concept sheet name |
+| display | Landing hero, the survey question, the Roadmap reveal |
+| headline | Page titles (Home, Your courses, course name, topic title) |
+| title | Unit titles, topic section headings (h2), Tools headings |
 | body | Explanations, reasons, tutor replies (max 68ch) |
 | ui | Buttons, pills, nav, list rows |
 | label | Metadata, helper text, status text |
@@ -291,9 +291,21 @@ The landing page runs at 7 / 6 / 3.
 | Rail | 72 px with labels on hover/focus |
 | Top bar | 72 px: search field (wide, filled), "+" round button (`ink-lifted` fill, chalk icon; never blue, so each screen keeps one blue button), avatar |
 | Content | max 1200 px; page titles sit 48 px below the top bar |
-| Session | focus mode; no sidebar; slim 56 px bar |
 
-### Path (signature)
+### Course workspace (three panes)
+
+| Pane | Spec |
+|---|---|
+| Global sidebar | starts as the 72 px rail inside a course |
+| Course nav (left) | 280 px, `ink-raised`, no border; topic rows 40 px with the status mark leading; the current topic's "On this page" outline indents 16 px in `label` |
+| Centre | Roadmap and Calibration up to 1100 px; topic page reading column 720 px (68ch) centred in the space left by the open panes |
+| Tools (right) | 360 px, `ink-raised`, no border; "Create" as a 2 x 2 grid of tool tiles, then "Library" with filter pills and rows |
+| Collapsed pane | a 12 px edge handle in `ink-raised` with a centred chevron button (44 px hit area) and a tooltip naming the pane; the toggle also sits in the course top bar as a panel icon button (`aria-expanded`, `aria-controls`) |
+| Focus moments | quick quiz, exam conditions and the topic quiz close both side panes with the `base` motion and restore them afterwards |
+
+Opening or closing a pane slides it (`base`, transform only) while the centre reflows once at the end, never per frame. Under reduced motion the panes snap.
+
+### Roadmap (signature)
 
 - **Units** stack vertically, each with a title row (unit name + "5 of 8 ready").
 - **Inside a unit**, stations sit on **one horizontal line**: a 3 px connector in `ink-selected`, solid between completed stations and dotted ahead. The labels sit centred under each tile, at most 2 lines.
@@ -318,14 +330,26 @@ The landing page runs at 7 / 6 / 3.
 - The **gap** is the span between the two markers, filled with a soft orange-to-blue tint at 20% and labelled `+30` in mono, with the one-line meaning beside it.
 - The pair always reads left to right in the order Your → SYNQ → Gap, even when the SYNQ estimate is lower (the scale shows position; the reading order stays fixed in the text row).
 
+### Topic page (GitBook reading)
+
+- **Title block:** unit name in `label`, the topic title in `headline`, the status mark, then one meta line (reading time, sources).
+- **Predict box:** an `ink-raised` panel at the top with one question, "Your thinking", and "Skip" as a quiet button. It folds to a one-line summary once answered.
+- **Sections:** h2 in `title`, prose in `body` at 68ch, 48 px between sections.
+  - Inline images sit full column width in a `tile`-radius frame, with the citation stamp under each image.
+  - Key ideas are marked with a thin `ink-selected` underline and collected at the end of the section.
+- **End of page:**
+  - "I'm ready" is the single primary button.
+  - Under it come the flashcard round, the re-estimate dial, the required quiz, and then the topic result, each in place on the same page. There is no page change.
+- **Footer:** "Previous topic" and "Next topic" as two `panel` cards side by side, with the unit name in `label` and the topic name in `title`.
+
 ### Breakpoints
 
 | Width | Behaviour |
 |---|---|
-| 1440+ | expanded sidebar |
-| 1024-1439 | sidebar expanded or collapsed by the student |
-| < 1024 | rail |
-| < 768 | drawer + single column + vertical Path |
+| 1440+ | global rail; course nav and Tools open |
+| 1280-1439 | course nav open; Tools closed |
+| 1024-1279 | both side panes closed; each opens as an overlay drawer with a scrim |
+| < 768 | course nav and Tools open as full-screen sheets from the top bar; single column; vertical Roadmap |
 
 Spacing follows the `spacing` scale only. Sections inside a page are separated by 48 px; groups by 24 px; items by 12 px. There is more space above a heading than below it.
 
@@ -334,12 +358,12 @@ Spacing follows the `spacing` scale only. Sections inside a page are separated b
 **Tonal layering, not outlines.** Depth comes from three things:
 
 1. **Fill steps**: night → raised → lifted → selected.
-2. **The tactile edge**: a 4 px lower edge in `ink-edge` (or `signal-blue-edge` on primary). It appears **only on things you press to act**: primary buttons, survey choice tiles, Path stations, answer options. Pressing translates the element 2 px down and shrinks the edge to 2 px.
+2. **The tactile edge**: a 4 px lower edge in `ink-edge` (or `signal-blue-edge` on primary). It appears **only on things you press to act**: primary buttons, survey choice tiles, Roadmap stations, tool tiles, answer options. Pressing translates the element 2 px down and shrinks the edge to 2 px.
 3. **Shadows on overlays only**:
    - sheets and dialogs: `0 24px 64px rgb(4 6 20 / 0.55)`
    - popovers and menus: `0 8px 24px rgb(4 6 20 / 0.45)`
 
-Panels, list rows, the sidebar and info cards have **no edge, no border and no shadow**.
+Side panes, panels, list rows, the sidebar and info cards have **no edge, no border and no shadow**.
 
 ## Shapes
 
@@ -347,15 +371,15 @@ One documented radius system:
 
 | Shape | Radius | Used for |
 |---|---|---|
-| `pill` | 999px | every control you click once: buttons, filter and section pills, nav items, chips, the Ask SYNQ pill, the exam chip |
-| `tile` | 20px | Path stations, survey choice tiles, answer options |
-| `panel` | 28px | panels, sheets, the Next step card, course rows on Home |
+| `pill` | 999px | every control you click once: buttons, filter pills, nav items, chips, the exam chip |
+| `tile` | 20px | Roadmap stations, survey choice tiles, tool tiles, answer options, inline image frames |
+| `panel` | 28px | sheets, the Next step card, course rows on Home, the Predict box, previous/next topic cards |
 | `field` | 14px | text inputs, search, textareas |
 | `stamp` | 6px | citation stamps only |
 
-### Concept glyphs
+### Topic glyphs
 
-Each concept gets a generated SVG mark, seeded by `glyphSeed`:
+Each topic gets a generated SVG mark, seeded by `glyphSeed`:
 
 - **Composition:** 2-3 shapes chosen from {pill, diamond, circle, bar, quarter-disc}, layered with slight offsets on a 64-unit grid.
 - **Colour:** fills from blue tints (`signal-blue` at 100/60/30%) and `chalk-soft`.
@@ -363,7 +387,7 @@ Each concept gets a generated SVG mark, seeded by `glyphSeed`:
 - **Courses** get the same treatment at 48 px in the sidebar and course header.
 - **Avoid:** glyphs must never resemble letters, faces or real logos.
 
-**Status marks** sit on the top-right corner of a station tile, 24 px, each with a distinct shape:
+**Status marks** sit on the top-right corner of a station tile (24 px) and lead each topic row in the course nav (16 px), each with a distinct shape:
 
 | Status | Mark |
 |---|---|
@@ -384,9 +408,9 @@ Each concept gets a generated SVG mark, seeded by `glyphSeed`:
 - **Quiet:** text only, chalk-soft, with the hover fill `ink-raised`.
 - Labels are 1-3 words, never wrapping.
 
-**Section and filter pills**
+**Filter pills** (Your courses, Library)
 
-- **Inactive:** `ink-raised` fill.
+- **Inactive:** `ink-raised` fill (`ink-lifted` inside Tools).
 - **Active:** `ink-night` fill + a 2 px chalk outline (Quizlet's selected pill), plus `aria-current`.
 
 **Course row** (Home, Your courses): a `panel` radius row with glyph 48 px, name (title), status line (label, mono for days), the biggest gap as a small calibration pair. The whole row is the link. No inner buttons.
@@ -395,7 +419,7 @@ Each concept gets a generated SVG mark, seeded by `glyphSeed`:
 
 - Title: the action ("Reteach Normalization").
 - Reason: one line of body in chalk-soft.
-- One primary button with a verb label ("Reteach", "Start", "Resume"). The concept name lives in the title, never in the button.
+- One primary button with a verb label ("Reteach", "Start", "Resume"). The topic name lives in the title, never in the button.
 
 **Answer option:**
 
@@ -417,39 +441,50 @@ Each concept gets a generated SVG mark, seeded by `glyphSeed`:
 
 **Grounding label** (always next to a stamp): "From your sources", "Extra explanation", "Not backed by a source".
 
-**Ask SYNQ:** a floating chalk pill with ink text, bottom centre, 52 px, a sparkle-free icon; it opens a right panel (400 px, full screen below 768 px). In the session room it moves into the slim session bar as a quiet button and opens the same panel beside the work.
+**Tool tile** (Tools, "Create"): a `tile` on `ink-lifted` with the tactile edge, a 24 px icon, and a 1-2 word label (Quiz · Flashcards · Ask SYNQ · Learn toward a goal). Pressing one turns the Tools pane into that tool's form, with a quiet "Back" at its top.
+
+**Scope picker:** a checklist of units, each expandable to its topics with status marks, plus a "Sources" group and "{exam} scope" as a one-tap preset. The selected count sits in the form's primary button ("Create quiz · 6 topics").
+
+**Library row:** a 56 px row with a kind icon (quiz or flashcards), an editable title, a scope line in `label` ("Unit 2 · 4 topics"), the date in `mono`, and the last result as a status mark or a small gap figure. It never shows a score. The whole row opens the entry in the centre; a row menu holds Rename and Delete.
+
+**Ask SYNQ** (a tool): a thread in the Tools pane.
+
+- A selected passage arrives as a quote block at the top, with its citation stamp.
+- Replies are unboxed `body` text with citations. The student's messages are right-aligned `ink-lifted` bubbles.
+- A composer sits at the bottom with "Send" (`Ctrl+Enter`).
 
 **Your thinking field:** a multiline `field` under the answer with the label "Your thinking" and "(optional)" in chalk-faint. It is collapsed to one line until focused, has a dictation button inside the field, and shows quote chips (from Cite) as `stamp`-radius chips with the orange citation dot.
 
-**Plan strip** (Teach session bar): a compact horizontal run of small station dots for the session's plan.
+**Plan strip** (top of a planned topic page, under the title): a compact horizontal run of small station dots for the session's plan.
 
 - **Visited:** filled blue.
 - **Current:** the orange you-are-here ring.
 - **Ahead:** dashed ring.
 - **Goal:** the last station, a flag glyph.
-- Hovering or focusing a dot names its concept. When the plan adapts, the new station slides in (`base` duration) and one quiet line appears under the bar for 4 seconds.
+- Hovering or focusing a dot names its topic. When the plan adapts, the new station slides in (`base` duration) and one quiet line appears under the bar for 4 seconds.
 
-**Side question panel:**
+**Selection toolbar:** selecting text on a topic page or in a source shows a small floating toolbar with two pill buttons, "Ask" and "Cite".
 
-- **Trigger:** selecting text in a step shows a small floating toolbar with two pill buttons, "Ask" and "Cite".
-- **Panel:** "Ask" opens a right panel (400 px; full screen below 768 px) headed by the quoted text. The panel holds the thread and a composer. The lesson stays in place beside it.
-- **Reopening:** a quiet speech-bubble marker on the step reopens the thread.
+- "Ask" opens Tools on Ask SYNQ with the quote, even if Tools was closed.
+- A quiet speech-bubble marker beside the section reopens that thread.
 
-**Lesson stage** (Teach stage loop):
+**Topic progress:** a slim sticky bar under the course top bar on a topic page, with four labelled steps: Predict · Read · Cards · Quiz. The current step is blue, done steps are filled. When the topic is done, the bar becomes a quiet "Done · {date}".
 
-- **Explain:** a reading column, max 68ch, in short sections. **Inline images** run full column width in a `tile`-radius frame on `ink-raised`, with the citation stamp directly under each image. Figures from the student's slides keep their own colours; diagrams use the glyph palette.
-- **"I'm ready":** the single primary button at the end of the explanation, sticky at the bottom of the reading column once the last section is in view. Pressing it opens the re-estimate dial ("How confident are you now?") in place, then the quiz begins on the same stage.
-- **Stage progress:** a slim bar under the session bar with four labelled steps: Predict · Learn · Quiz · Cards. The current step is blue, done steps are filled.
+**Inline image:** full reading-column width in a `tile`-radius frame on `ink-raised`.
+
+- The citation stamp sits directly under the image.
+- Figures from the student's slides keep their own colours; diagrams use the glyph palette.
+- Clicking an image opens it larger in an overlay, with its source page.
 
 **Competence result** ("Where you stand"):
 
 - The overall calibration pair at full width, at `figure` scale.
-- Below it, the concepts as compact rows (glyph, name, status mark, small gap figure), sorted by largest gap.
+- Below it, the topics as compact rows (glyph, name, status mark, small gap figure), sorted by largest gap.
 - One primary button, "See your roadmap".
 
-**Practice problem:** one problem at a time on the stage, never more. "Conclude" is a secondary button that reveals the worked solution under the attempt. "Next problem" then becomes the primary.
+**Guided problem** (Library quiz in Guided mode): one problem at a time, never more. "Conclude" is a secondary button that reveals the worked solution under the attempt. "Next problem" then becomes the primary.
 
-**Key ideas list** (Concept sheet): short claims in `body`, each followed by its citation stamp and a quiet link to the session it came from. There are no bullets or numbering; ideas are separated by 12 px of space.
+**Key ideas list** (end of each topic section and the topic result): short claims in `body`, each followed by its citation stamp. There are no bullets or numbering; ideas are separated by 12 px of space.
 
 ### Motion
 
@@ -464,8 +499,8 @@ The signature moments:
 
 1. The estimate dial settles.
 2. The SYNQ marker slides in and the gap span draws.
-3. The Path reveals station by station after setup (40 ms stagger, max 12).
-4. A status mark morphs in the session summary.
+3. The Roadmap reveals station by station after setup (40 ms stagger, max 12).
+4. A status mark morphs on the topic result, and the station greys on the Roadmap when the student returns.
 5. The recovery ladder unfolds.
 
 Under reduced motion, everything becomes an instant state change with the same text.
@@ -478,7 +513,8 @@ Under reduced motion, everything becomes an instant state change with the same t
 - Give every screen exactly one blue filled button.
 - Use orange only for "you" (your estimate, you-are-here, the citation dot, the Gap found mark), and keep it out of glyphs and buttons.
 - Show estimates as big mono figures, always in the order Your → SYNQ → Gap.
-- Keep the tactile edge for pressables: buttons, stations, choice tiles, answer options.
+- Keep the tactile edge for pressables: buttons, stations, choice tiles, tool tiles, answer options.
+- Let every side pane open and close, and leave a visible handle when it is closed.
 - Let status be a shaped mark first, and text on focus.
 - Write labels in 1-3 words that never wrap.
 
@@ -491,4 +527,4 @@ Under reduced motion, everything becomes an instant state change with the same t
 - Use em-dashes or en-dashes in UI copy.
 - Use gradients as surfaces, glass, glow, or sparkle icons for AI.
 - Put explanatory captions under layouts, build-status notes, or state switchers in the UI.
-- Show two primary buttons with the same intent on one screen.
+- Show two primary buttons with the same intent on one screen. The centre pane owns the primary button; Tools uses secondary buttons except inside a tool's own form.

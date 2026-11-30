@@ -1,46 +1,41 @@
 ---
 name: SYNQ Information Architecture
-version: 4.0.0
+version: 5.0.0
 date: 2026-11-30
-status: normative foundation (supersedes IA v3.0.1-draft and DESIGN.md v2 Part B)
+status: normative foundation (supersedes IA v4.0.0)
 owns: objects, relations, derived states, terminology, routes, navigation, flows, session anatomy, display rules, UI copy rules
 does-not-own: colours, sizes, radii, motion values (DESIGN.md), taste and anti-patterns (TASTE.md)
 ui-language: English. Quoted strings and `code` strings in this file are final UI copy.
 ---
 
-# SYNQ Information Architecture v4
+# SYNQ Information Architecture v5
 
-## 0. What changed from v3
+## 0. What changed from v4
 
-| v3 | v4 | Why |
+| v4 | v5 | Why |
 |---|---|---|
-| Map: a free prerequisite graph | **Path**: units of concept stations on a connected line (Brilliant roadmap) | Concept chains are mostly linear; a free graph read as random boxes |
-| No grouping of concepts | **Unit** object (chapter-sized groups) | Real courses have 15-40 concepts; one line breaks after ~8 |
-| Exams tab | **Exam chip** in the course header, plus an exam sheet | The end point is always visible; one fewer tab |
-| Underlined course tabs | **Section pills** (Quizlet library pattern) | Lighter, familiar, scales to small widths |
-| New course wizard | **Setup survey**: one question per screen (Brilliant onboarding) | Lowers effort; makes "Your estimate" a moment, not a form field |
-| No course library | **Your courses** page (Quizlet "Your library") | Home for course search and "New course" |
-| Tutor only inside sessions | Floating **Ask SYNQ** inside a course | Familiar entry (Quizlet "Ask"); each question still logs evidence |
-| "Not measured / Gap found…" labels under every node | Status as a **mark** on the station; text on focus and in the Concept sheet | Status labels everywhere were noise |
-| Prose in Indonesian | Prose in English | One language for docs, UI and proposal |
-| Sessions only start from the Path | A Teach session can also start from a **goal** ("What do you want to understand?"), then runs Measure → Plan → Teach for that goal | The LearnHarness flow |
-| Answers were right/wrong plus confidence | Every answer has an optional **Your thinking** field | Reasoning, not only correctness, shows where understanding ends |
-| Tutor was a separate panel | **Ask on the side**: select text in a step to open a side question tied to that step; **Cite** quotes it into your answer | Questions never derail the lesson |
-| Concepts held only evidence | Concepts also collect **key ideas** learned in sessions, with links to their sessions and citations | Knowledge carries forward between sessions |
-| Scenario switcher | Removed. States are reached through real flows on one reference workspace (§10) | SYNQ behaves as the working product |
+| "Path" and "Concept" in the UI | **Roadmap** and **Topic** in the UI. The data model keeps `Concept` (one Topic = one Concept). | The words students already use |
+| Course = header + section pills (Path · Calibration · Sources · Cards · History) | Course = **three-pane workspace**: course nav (left), content (centre), **Tools** (right). Every pane can be opened and closed. | NotebookLM-style workspace with room to focus |
+| Concept sheet + Teach session room | **Topic page**, read like GitBook. It ends with flashcards and a required quiz. | Reading first, proving it at the end |
+| Cards page, History page, Practice / Review / Exam check entries | **Tools** create quizzes and flashcards from selected topics or sources. Everything created, and every attempt, lives in the **Library** (right pane). | One place to make and revisit study sets |
+| Floating Ask SYNQ pill | Ask SYNQ is a tool in the right pane. Selecting text anywhere opens it with the quote. | One home for asking |
+| Calibration page as a section | Calibration summary in the Roadmap header and on each topic result. A full Calibration view opens from the summary. | The gap stays visible where decisions are made |
+
+Unchanged from v4: the calibration rules, the five statuses (every topic open, grey = done), the setup survey with the competence result, Recovery, Your thinking, key ideas, the reference workspace, and the copy rules.
 
 ---
 
 ## 1. IA principles
 
-1. **Course is home, Concept is the unit, Session is an event.** Everything a session produces flows back into concepts.
+1. **Course is home, Topic is the unit, a quiz is an event.** Everything a quiz or a topic produces flows back into topics.
 2. **Every screen answers "How ready am I, and what's next?"** If a screen answers neither, merge it or cut it.
 3. **Your estimate first.** SYNQ never shows its estimate for a target before the student has given theirs.
 4. **Numbers come with reasons.** Every estimate carries a "Based on" line. With too little evidence, show "Not enough evidence yet", never 0.
 5. **A wrong answer opens a path.** Recovery is the default; "Skip" exists but is secondary.
 6. **Everything generated points to a source.** A citation stamp, or "Not backed by a source".
 7. **Low stakes.** No cumulative scores, streaks, XP, leaderboards or penalties.
-8. **One focal element and one primary action per screen.** The order of content in §5 is a priority order, not a vertical stacking instruction.
+8. **One focal element and one primary action per pane.** The centre pane owns the screen's primary action. The order of content in §5 is a priority order, not a stacking instruction.
+9. **Space belongs to the student.** Every side pane can be opened and closed. SYNQ remembers the choice, and focus moments close panes on their own.
 
 ---
 
@@ -51,20 +46,24 @@ User
 └── Course { id, name, glyphSeed, createdAt }
     ├── Source[]        { id, title, type: pdf|slides|notes|video|link,
     │                     status: processing|ready|partial|failed|unsupported,
-    │                     sections[]: { loc, heading, text } }
+    │                     sections[]: { loc, heading, text, images[] } }
     ├── Unit[]          { id, name, order, sourceRef? }
-    ├── Concept[]       { id, unitId, name, summary, requires[conceptId],
-    │                     citations[{sourceId, loc}], weight, glyphSeed }
+    ├── Concept[]       (UI: Topic) { id, unitId, name, summary, requires[conceptId],
+    │                     citations[{sourceId, loc}], weight, glyphSeed,
+    │                     page: { predict, sections[{ id, heading, body, images[], citations[] }] } }
     ├── Exam[]          { id, name, date, scope[conceptId],
     │                     initialEstimate?, finalEstimate?, actualScore? }
     ├── Item[]          { id, conceptId, kind: mcq|short-answer|order|explain-back|card,
     │                     level: remember|understand|apply, citation, createdBy: ai|user }
+    ├── StudySet[]      (UI: Library entry) { id, kind: quiz|flashcards, title,
+    │                     scope: { conceptIds[], sourceIds[], examId? },
+    │                     mode?: guided|exam-conditions, itemIds[], createdAt }
     ├── Evidence[]      append-only event log (§2.2)
     ├── Misconception[] { id, conceptId, description, fromEvidence[], status: open|closed }
     ├── KeyIdea[]       { id, conceptId, text, premises[keyIdeaId], sessionId, citations[] }
-    ├── SideQuestion[]  { id, sessionId, stepId, quote?, messages[] }
-    └── Session[]       { id, kind: measure|teach|practice|review|exam-check,
-                          goal?, conceptIds[], plan?: { conceptIds[], current, visited[] },
+    ├── AskThread[]     { id, quote?, from: { conceptId?, sectionId?, sessionId? }, messages[] }
+    └── Session[]       { id, kind: measure|topic|quiz|flashcards|goal,
+                          studySetId?, conceptIds[], goal?, plan?: { conceptIds[], current, visited[] },
                           startedAt, endedAt?, steps[] }
 ```
 
@@ -72,68 +71,66 @@ User
 
 | Relation | Cardinality | Meaning |
 |---|---|---|
-| Course → Source | 1 : n | Sources belong to one course. No global library. |
-| Course → Unit → Concept | 1 : n : n | Units order the Path; concepts belong to exactly one unit |
-| Concept → Concept | directed (`requires`) | Prerequisites; may cross units |
-| Source → Concept | n : n via citations | A concept can cite several sources |
-| Exam → Concept | n : n via scope | Midterm and Final can cover different sets |
-| Item → Concept | n : 1 | Every question and card tests exactly one concept |
-| Session → Evidence | 1 : n | Sessions produce evidence; evidence outlives the session |
-| Evidence → Concept | n : 1 | All concept states derive from evidence |
-| KeyIdea → Concept | n : 1 | What was taught, as short claims with the premises they rest on; shown in the Concept sheet and read by later sessions |
-| SideQuestion → Session step | n : 1 | Side questions stay attached to the step they were asked from |
-
-Cards are `Item` with `kind: card`. A "deck" is only a filter (cards of a concept, or cards due in a course).
+| Course → Source | 1 : n | Sources belong to one course. There is no global source pool. |
+| Course → Unit → Topic | 1 : n : n | Units order the Roadmap; a topic belongs to exactly one unit |
+| Topic → Topic | directed (`requires`) | Prerequisites recommend order; they never lock a topic |
+| Source → Topic | n : n via citations | A topic can cite several sources |
+| Exam → Topic | n : n via scope | Midterm and Final can cover different sets |
+| Item → Topic | n : 1 | Every question and card tests exactly one topic |
+| StudySet → Item | 1 : n | A quiz or deck the student created from Tools |
+| Session → Evidence | 1 : n | Every quiz, topic or card round produces evidence that outlives it |
+| Evidence → Topic | n : 1 | All topic states derive from evidence |
+| KeyIdea → Topic | n : 1 | Short claims learned, with their premises; shown on the topic page and read by later sessions |
+| AskThread → place | n : 1 | A question stays attached to the section or step it was asked from |
 
 ### 2.2 Evidence
 
 ```
 Evidence { id, courseId, conceptId, sessionId,
-           activity: answer|read|example|summary|hint|card|estimate|skip|ask,
+           activity: answer|read|example|summary|hint|card|estimate|skip|ask|predict,
            itemId?, correct?, confidence?: sure|unsure|guess|dont-know,
            thinking?, estimate?, independent: bool, durationSec, timestamp }
 ```
 
 - Evidence is append-only. The UI never edits or deletes it.
-- `independent` is `true` only for Measure and Exam check answers. Only independent evidence feeds the SYNQ estimate.
+- `independent` is `true` only in the setup quick quiz and in quizzes run under **exam conditions**. Only independent evidence feeds the SYNQ estimate.
+- The required topic quiz is guided (Recovery is available). It feeds mastery, status and the topic result, but never the SYNQ estimate.
 
 ---
 
 ## 3. Derived states
 
-### 3.1 Per concept
+### 3.1 Per topic
 
 | UI label | Definition | Shown in |
 |---|---|---|
-| Mastery | weighted correctness of independent answers, 0-100% (Product Doc §4.3) | Concept sheet only |
-| Your estimate | the student's latest estimate for this concept | Concept sheet, Calibration |
-| SYNQ estimate | system prediction from independent evidence | Concept sheet, Calibration, only after Your estimate |
-| Gap | Your estimate − SYNQ estimate, in points | Path (focus station), Concept sheet, Calibration, Home |
-| Confidence gap | average confidence − average correctness | Concept sheet, Session summary |
+| Mastery | weighted correctness of answers, 0-100% (Product Doc §4.3) | Topic result, Calibration view only |
+| Your estimate | the student's latest estimate for this topic | Topic result, Calibration view |
+| SYNQ estimate | system prediction from independent evidence | Topic result, Calibration view, only after Your estimate |
+| Gap | Your estimate − SYNQ estimate, in points | Roadmap (focus topic), topic result, Calibration view, Home |
+| Confidence gap | average confidence − average correctness | Topic result |
 
-### 3.2 Concept status
+### 3.2 Topic status
 
-Each concept has exactly one status. Status is computed, never chosen by the student.
+Each topic has exactly one status. Status is computed, never chosen.
 
 | Status | Condition | Primary action offered |
 |---|---|---|
-| Not measured | no independent answer yet | Measure |
+| Not measured | no independent answer yet | Quick quiz |
 | Gap found | Gap > +10 (overconfident) | Reteach |
-| Building | evidence exists, mastery < 0.8, Gap within ±10 | Practice |
+| Building | evidence exists, mastery < 0.8, Gap within ±10 | Continue |
 | Underconfident | Gap < −10 | Quick check |
-| Ready | mastery ≥ 0.8 and \|Gap\| ≤ 10 | Review later |
+| Ready | mastery ≥ 0.8 and \|Gap\| ≤ 10 | Review |
 
-- The thresholds (0.8, ±10) are starting hypotheses from the Product Document.
-- "Underconfident" is a hypothesis state (Lee et al. found no effect for this group).
-- **Every stage is open.** Nothing on the Path is locked. Prerequisites define the recommended order, the Next step and the plan, but never block a stage.
-  - When a student opens a stage whose prerequisites are not Ready, one quiet line appears at the top of the stage: "Builds on {concept}" with a link.
-- **Ready stages are done.** On the Path they turn grey with a check (DESIGN.md), stay openable for review, and drop out of the Next step until evidence changes.
+- The thresholds (0.8, ±10) are starting hypotheses from the Product Document. "Underconfident" is a hypothesis state.
+- **Every topic is open.** Nothing is locked. Prerequisites recommend order, drive the Next step and the plan, and never block a topic. A topic whose prerequisites are not Ready shows one quiet line under its title: "Builds on {topic}" with a link.
+- **Ready means done.** The topic turns grey with a check on the Roadmap and in the course nav. It stays openable for review and drops out of the Next step until evidence changes.
 
 ### 3.3 Per exam
 
 | UI label | Definition |
 |---|---|
-| Readiness | Ready concepts in scope / concepts in scope, shown as "5 of 12 ready" |
+| Readiness | Ready topics in scope / topics in scope, shown as "5 of 12 ready" |
 | SYNQ estimate | Σ weight × mastery over the scope |
 | Your estimate | the student's latest estimate for the exam |
 | Days left | days until the exam date |
@@ -146,37 +143,40 @@ Only the left column appears in the UI.
 
 | Term | Means | Never use |
 |---|---|---|
-| **Course** | the home container | class, topic, project, notebook, subject |
-| **Source** | an uploaded file or link | material, document, file (as an object name), library item |
+| **Course** | the home container | class, project, notebook, subject |
+| **Source** | an uploaded file or link | material (as an object name), document, file |
 | **Citation** | a located reference inside a source | reference, source link |
-| **Unit** | a group of concepts on the Path | chapter, module, level, section |
-| **Concept** | the tracked unit of understanding | lesson, node, topic, skill |
-| **Path** | the course roadmap of units and concepts | map, roadmap, plan, learning path, graph |
+| **Unit** | a group of topics on the Roadmap | chapter, module, level |
+| **Topic** | the tracked unit of understanding (model: Concept) | concept, lesson, node, skill |
+| **Roadmap** | the course's units and topics in order | map, path, plan, graph |
 | **Exam** | a dated end point | goal, deadline, target |
-| **Scope** | the concepts an exam covers | syllabus, coverage |
-| **Measure / Teach / Practice / Review** | the four session kinds | learn new, study, drill |
-| **Exam check** | an independent run through the exam scope under exam conditions | mock exam, tryout |
+| **Scope** | the topics an exam covers | syllabus, coverage |
+| **Quick quiz** | the short independent quiz in setup | diagnostic, pretest, measure |
+| **Quiz** | a set of questions; on a topic page it is required, from Tools it is optional | test, assessment |
+| **Exam conditions** | the quiz mode with no help, which feeds the SYNQ estimate | mock exam, tryout, test mode |
+| **Guided** | the quiz mode with hints and Recovery | practice mode |
+| **Flashcards** | a set of cards; one item is a **card** | deck (in the UI) |
+| **Tools** | the right pane | studio, sidebar |
+| **Library** | quizzes and flashcards the student created, and past attempts | history, saved, collection |
 | **Your estimate / SYNQ estimate** | the two sides of calibration | self-assessment, AI prediction |
 | **Gap** | the difference between the two estimates | bias, error, miscalibration |
 | **Recovery** | the ladder of help after a wrong answer | remedial, help menu |
-| **Card** | a two-sided recall item | flashcard (landing page only) |
-| **History** | the list of past sessions | sessions (as a page name) |
-| **Ask SYNQ** | the course tutor entry, and side questions inside a session | chat, assistant, AI |
+| **Ask SYNQ** | asking a question about the course, or about a selected passage | chat, assistant, AI |
 | **Your thinking** | the optional reasoning field on an answer | notes, comment, explanation |
-| **Key idea** | a short claim learned in a session, linked to its source | proposition, fact, takeaway |
+| **Key idea** | a short claim learned, linked to its source | proposition, fact, takeaway |
 | **Cite** | quote selected text into your answer or thinking | copy, reference |
 
 Copy rules (binding):
 
 - **Casing and voice.**
-  - Sentence case everywhere ("Start practice").
+  - Sentence case everywhere ("Create quiz").
   - Address the student as "you".
   - No em-dash or en-dash characters in UI copy; use a period, comma or colon.
 - **Dates.**
   - Absolute: `28 Nov`, `28 Nov, 2:20 PM`.
   - Relative: `6 days left`, `Due today`.
 - **Locators.** `p. 13`, `slide 4`, `12:40`.
-- **Build status stays out of the UI.** No "demo", "prototype", "synthetic", "static", "mock", "simulated", "not live", "coming soon". Build status belongs in README and docs.
+- **Build status stays out of the UI.** No "demo", "prototype", "synthetic", "static", "mock", "simulated", "not live", "coming soon".
 - **No UI text that explains the UI.** If a layout needs a caption, change the layout.
 - **Separators.** At most one middle dot (`·`) per line of metadata.
 
@@ -188,173 +188,209 @@ Copy rules (binding):
 /welcome                                   Landing (public)
 /                                          Home
 /courses                                   Your courses
-/courses/new                               Setup survey
-/courses/:courseId                         → /courses/:courseId/path
-/courses/:courseId/path                    Path
-/courses/:courseId/path/:conceptId         Concept sheet (over the Path)
-/courses/:courseId/calibration             Calibration
-/courses/:courseId/sources                 Sources
+/courses/new                               Setup survey (+ competence result)
+/courses/:courseId                         Roadmap
+/courses/:courseId/topics/:topicId         Topic page (#section-id; #quiz resumes the quiz)
 /courses/:courseId/sources/:sourceId       Source reader (#loc jumps to a citation)
-/courses/:courseId/cards                   Cards
-/courses/:courseId/history                 History
-/courses/:courseId/exams/:examId           Exam sheet (over the current section)
-/courses/:courseId/sessions/:sessionId     Session room (focus mode)
-/courses/:courseId/sessions/:sessionId/summary   Session summary
+/courses/:courseId/library/:setId          A quiz or flashcards from the Library
+/courses/:courseId/calibration             Calibration view
+/courses/:courseId/exams/:examId           Exam sheet (over the current centre content)
 /settings                                  Settings
 /help                                      Help, shortcuts, "How SYNQ estimates"
 *                                          Not found
 ```
 
-### 5.1 Screen contract
+Redirects from v4 and the original app:
+
+| Old route | Goes to |
+|---|---|
+| `/courses/:id/path` | `/courses/:id` |
+| `/courses/:id/path/:conceptId` | `/courses/:id/topics/:conceptId` |
+| `/courses/:id/cards` | `/courses/:id` (Library opens in Tools) |
+| `/courses/:id/history` | `/courses/:id` (Library opens in Tools) |
+| `/courses/:id/sources` | `/courses/:id` (course nav shows Sources) |
+| `/courses/:id/sessions/:sid` | the topic page or Library entry the session belongs to |
+
+### 5.1 Screen contract (centre pane)
 
 Content is listed in **priority** order. Composition is free within the focal and action rule.
 
 | Screen | Question it answers | Focal element | Primary action | Content by priority |
 |---|---|---|---|---|
-| Home | What should I do today? | **Continue card**: one Next step with its reason | Start / Resume | Continue card; nearest exam (chip); courses row (glyph, name, readiness, biggest gap); unfinished session |
+| Home | What should I do today? | **Continue card**: one Next step with its reason | Start / Resume | Continue card; nearest exam; courses row (glyph, name, readiness, biggest gap); unfinished quiz or topic |
 | Your courses | Where are my courses? | Course list | New course | Search; filter pills (All · Exam soon · Ready); course rows |
 | Setup survey | How do I start? | The single question | Continue | One question per screen (§7.1); progress bar; Back |
-| Competence result | Where do I stand? | Overall calibration pair | See your roadmap | Your estimate → SYNQ estimate → Gap; concepts sorted by largest gap, each with its status |
-| Path | Where am I on the way to the exam? | Focus station + Next step card | Start the Next step | Course header (glyph, name, exam chip); section pills; units with stations; scope filter |
-| Concept sheet | Why is this concept here? | Calibration pair | Teach / Practice / Review (one, by status) | Status + reason; Your estimate → SYNQ estimate → Gap with "Based on"; key ideas learned (each linked to its session and citation); recent evidence; open misconceptions; prerequisites and what builds on it |
-| Calibration | How accurate is my gut feeling? | The largest gap | Reteach that concept | Exam estimate pair; concepts sorted by gap; gap trend across sessions; reflective prompt |
-| Sources | What did I add, and can SYNQ read it? | Source list | Add source | Source rows with state; concepts extracted per source |
-| Source reader | What does the source say exactly? | The cited passage | Back to where I was | Passage with context; concepts citing this passage |
-| Cards | What should I recall again? | Due count | Start review | Due count; cards grouped by unit and concept |
-| History | What have I done? | Timeline | (browse) | Sessions by date: kind, concepts touched, status changes |
-| Exam sheet | What is tested, and when? | Date + readiness | Start exam check (≤ 7 days) / Edit | Date; scope; Your estimate vs SYNQ estimate; actual score after the exam |
-| Session room | What is this step? | The artifact or question | Check | §7 |
-| Session summary | What changed? | Status changes | Back to Path / Next step | Concepts whose status changed; gap before and after; new misconceptions |
+| Competence result | Where do I stand? | Overall calibration pair | See your roadmap | Your estimate → SYNQ estimate → Gap; topics sorted by largest gap, each with its status |
+| **Roadmap** | Where am I on the way to the exam? | Focus topic + Next step card | Start the Next step | Header: glyph, course name, exam chip, readiness ("5 of 12 ready"), small calibration pair (opens the Calibration view); units with topic stations, grey when done |
+| **Topic page** | What is this topic, and do I really know it? | The reading column, then the quiz | Read on → "I'm ready" → the quiz | §7.3 |
+| Topic result | Did it stick? | Topic calibration pair | Next topic | Your estimate → SYNQ estimate → Gap with "Based on"; status change; key ideas added; "Done" when competence is good |
+| Library quiz / flashcards | Can I recall this across topics? | The current question or card | Check / Flip | Scope line; one item at a time; result: calibration pair over the scope and status changes |
+| Calibration view | How accurate is my gut feeling? | The largest gap | Reteach that topic | Exam estimate pair; topics sorted by gap; gap trend; reflective prompt |
+| Source reader | What does the source say exactly? | The cited passage | Back to where I was | Passage with context and images; topics citing it |
+| Exam sheet | What is tested, and when? | Date + readiness | Exam check (≤ 7 days) / Edit | Date; scope; Your estimate vs SYNQ estimate; actual score after the exam |
 
 ### 5.2 Next step
 
-One recommendation, never a list. Rules are evaluated in order; the first match wins.
+One recommendation, never a list. Rules run in order; the first match wins.
 
 | # | Condition | Card title | Button |
 |---|---|---|---|
-| 1 | An unfinished session exists | Resume {session kind}: {concept} | Resume |
+| 1 | An unfinished topic quiz or Library quiz exists | Resume {topic or quiz title} | Resume |
 | 2 | A source in the active course failed | Fix {source title} | Fix source |
-| 3 | A concept in the nearest exam's scope is Gap found | Reteach {concept} | Reteach |
-| 4 | Concepts in scope are Not measured | Measure {n} concepts (max 5, prerequisite order) | Start |
-| 5 | Cards are due | Review {n} cards | Start |
-| 6 | A concept is Building | Practice {concept} (the one most others require) | Practice |
-| 7 | Exam ≤ 3 days and no Exam check yet | Exam check for {exam} | Start |
+| 3 | A topic in the nearest exam's scope is Gap found | Reteach {topic} | Reteach |
+| 4 | Topics in scope are Not measured | Quick quiz on {n} topics (max 5, prerequisite order) | Start |
+| 5 | Flashcards in the Library are due | Review {n} cards | Start |
+| 6 | A topic is Building | Continue {topic} (the one most others build on) | Continue |
+| 7 | Exam ≤ 3 days and no exam-conditions quiz yet | Exam check for {exam} | Start |
 | 8 | Everything in scope is Ready | Light review | Start |
 
-The concept name lives in the card title, never in the button, so button labels stay one line however long a concept name is. Each Next step carries one reason line, for example:
+The topic name lives in the card title, never in the button. Each Next step carries one reason line:
 
 > **Reteach Normalization**
 > You estimated 85. Your answers point to 55. Final in 6 days.
 > [Reteach]
 
+- "Reteach" opens the topic page at the top.
+- "Exam check" creates an exam-conditions quiz over the exam scope in the Library and opens it.
+
 ---
 
-## 6. Navigation
+## 6. Navigation and panes
 
-### 6.1 Shell (Quizlet structure)
+### 6.1 Global shell (outside a course)
 
 | Region | Content |
 |---|---|
-| Sidebar | Home · Your courses; group "Start here": New course; group "Your courses": course rows (glyph, name, one status line such as `Final in 6 days`); footer: Help · Settings · theme |
-| Top bar | Search ("Search your sources and concepts"); "+" (New course / Add source); profile |
-| Course header | Glyph, course name, exam chip (`Final · 6 days`), "Learn something" (quiet button: starts Teach from a goal); section pills: Path · Calibration · Sources · Cards · History |
-| Ask SYNQ | Floating pill, bottom centre, only inside a course; opens the tutor panel grounded in that course |
-| Session | Focus mode: sidebar, top bar and floating pill hidden. Slim bar: course › session kind › concept, step progress, plan strip (Teach), Exit. Ask SYNQ becomes side questions: select text in any step → "Ask" opens a side panel tied to that step. Side questions are not offered during independent sessions (Measure, Exam check). |
+| Sidebar | Home · Your courses; "Start here": New course; "Your courses": course rows (glyph, name, one status line such as `Final in 6 days`); footer: Help · Settings · theme. **Collapsible** to a 72 px icon rail. |
+| Top bar | Search ("Search your sources and topics"); "+" (New course / Add source); profile |
 
-The sidebar never lists sessions. Unfinished sessions surface on Home and in History.
+### 6.2 Course workspace (three panes)
 
-### 6.2 Session entry points
+```
+┌──┬───────────────┬──────────────────────────────┬──────────────────┐
+│R │ Course nav    │ Centre                       │ Tools            │
+│a │ ◀ collapse    │                              │ collapse ▶       │
+│i │ Roadmap       │ Roadmap  (default)           │ Create           │
+│l │ Unit 1        │   or Topic page              │  Quiz            │
+│  │  · Atomic ✓   │   or Library quiz/flashcards │  Flashcards      │
+│  │  · 1NF ✓      │   or Source reader           │  Ask SYNQ        │
+│  │  · Normali... │   or Calibration view        │  Learn toward a  │
+│  │    On this    │                              │  goal            │
+│  │    page       │                              │ Library          │
+│  │ Unit 2 ...    │                              │  All · Quizzes · │
+│  │ Sources       │                              │  Flashcards ·    │
+│  │  + Add source │                              │  History         │
+└──┴───────────────┴──────────────────────────────┴──────────────────┘
+```
 
-| From | Session kind | Content |
+| Pane | Content | Open / close |
 |---|---|---|
-| Next step | per §5.2 | automatic |
-| Path → "Learn something" (course header) | Teach from a goal (§7.3) | "What do you want to understand?" → Measure → Plan → Teach |
-| Concept sheet → Teach / Practice / Review | per button | that concept (+ unready prerequisites, with confirmation) |
-| Path → select stations → Practice | Practice | selected concepts |
-| Cards → Start review | Review | due cards |
-| Exam sheet → Start exam check | Exam check | a sample of the whole scope |
+| Global sidebar | as §6.1 | Inside a course it starts as the rail; it can still expand |
+| **Course nav** (left) | Course name, glyph, exam chip; "Roadmap" link; units, each a list of topics with status marks (grey + check when done); the current topic expands to show its sections ("On this page"); "Sources" group at the bottom: source rows with state, plus "Add source" | Toggle button at its top edge and in the course top bar; `[` |
+| **Centre** | The screen in §5.1 | Always present |
+| **Tools** (right) | **Create:** Quiz · Flashcards · Ask SYNQ · Learn toward a goal. **Library:** every quiz and flashcard set created, plus History (past attempts), filtered by All · Quizzes · Flashcards · History. | Toggle button at its top edge and in the course top bar; `]` |
 
-### 6.3 Keyboard
+Pane behaviour (binding):
+
+- **Toggles.** Both side panes open and close independently with visible toggle buttons, and with `[` and `]` (never while typing). The open or closed state is remembered per device.
+- **Focus moments close panes on their own** and restore them afterwards:
+  - the setup quick quiz
+  - an exam-conditions quiz
+  - the required topic quiz, where the student can reopen panes
+- **Selecting text** in a topic page or source opens Tools on Ask SYNQ with the quote, even if Tools was closed.
+- **Responsive:**
+
+| Width | Default |
+|---|---|
+| 1440 px and wider | course nav and Tools open |
+| 1280-1439 px | course nav open, Tools closed |
+| 1024-1279 px | both closed; each opens as an overlay drawer |
+| Below 768 px | course nav and Tools open as full-screen sheets from the top bar; the centre is single column |
+
+- **No dead panes.** A closed pane leaves a slim edge handle (not a blank strip), so it can always be found again.
+
+### 6.3 Tools
+
+| Tool | Flow | Result |
+|---|---|---|
+| **Quiz** | Scope picker (units/topics, sources, or an exam's scope) → length (10 · 20) → mode (Guided · Exam conditions) → "Create quiz" | A new Library entry opens in the centre |
+| **Flashcards** | Scope picker → "Create flashcards" | A new Library entry; review opens in the centre |
+| **Ask SYNQ** | A thread grounded in the course; a selected passage arrives as a quote at the top | Answers carry citations; asking is logged as `ask` and never moves the SYNQ estimate |
+| **Learn toward a goal** | "What do you want to understand?" → short probes on the topics it depends on → a plan highlighted on the Roadmap | The plan opens the first topic; a plan strip shows on each planned topic page |
+
+Library rows show the kind, title (editable), scope summary ("Unit 2 · 4 topics"), date, and the last result as a status change or gap. They never show a score.
+
+### 6.4 Keyboard
 
 | Key | Action |
 |---|---|
-| `1-5` | Choose an option while focus is inside the session stage |
+| `[` / `]` | Toggle the course nav / Tools |
+| `1-5` | Choose an option while focus is inside a quiz |
 | `↑ ↓` | Move inside a radio group |
 | `Enter` / `Space` | Flip a focused card |
-| `S` / `U` / `G` / `D` | Sure / Unsure / Guess / I don't know yet, while confidence input is active |
-| `H` | Next recovery rung |
+| `S` / `U` / `G` / `D` | Sure / Unsure / Guess / I don't know yet, while the confidence input is active |
+| `H` | Next Recovery rung |
 | `Ctrl+Enter` | Send to Ask SYNQ |
-| `Esc` | Close the sheet or panel and return focus |
+| `Esc` | Close the sheet or overlay and return focus |
 
 Single-key shortcuts never fire while typing.
 
 ---
 
-## 7. Flows and session anatomy
+## 7. Flows
 
 ### 7.1 Setup survey (F1)
 
-One question per screen, a progress bar at the top, and large choice tiles.
+One question per screen, a progress bar at the top, and large choice tiles. Both side panes stay closed.
 
 1. "What course is this?" Name the course; a glyph is generated from it.
 2. "Add your sources." Drop zone. Processing continues in the background.
 3. "When is your exam?" Name and date, or "No exam yet".
-4. "Here's what we found." Units and concepts, editable: rename, merge, remove, reorder, set prerequisites.
-5. "How confident are you with this material?" Your estimate, 0-100 on the dial. This step is required before step 6.
-6. "Quick quiz." Measure: a short quiz across the concepts, about 10 minutes, with confidence and optional "Your thinking" on each answer. No per-answer feedback. The student can choose "Later".
+4. "Here's what we found." Units and topics, editable: rename, merge, remove, reorder, set prerequisites.
+5. "How confident are you with this material?" Your estimate, 0-100 on the dial. Required before step 6.
+6. "Quick quiz." A short independent quiz across the topics, about 10 minutes, with confidence and optional "Your thinking" on each answer. No per-answer feedback. The student can choose "Later".
 7. **"Where you stand."** The competence result:
-   - the overall calibration pair (Your estimate → SYNQ estimate → Gap)
-   - every concept with its status, sorted by largest gap
-   - one primary button, "See your roadmap"
-8. **The Path reveals** with the first statuses. Stages the quiz already showed as Ready arrive grey. This is a transition, not a page load.
+   - the overall calibration pair
+   - topics sorted by largest gap
+   - one button, "See your roadmap"
+8. **The Roadmap reveals** with the first statuses. Topics the quiz showed as Ready arrive grey. This is a transition, not a page load.
 
 ### 7.2 Daily loop (F2)
 
 ```
-Home → Next step → Session room → Session summary → Path (updated)
+Home → Next step → Topic page (or Library quiz) → result → Roadmap (updated)
 ```
 
-From opening the app to the first session step takes at most 2 clicks.
+From opening the app to the first useful step takes at most 2 clicks.
 
-### 7.3 The learning flow (LearnHarness): Measure → Plan → Teach → Practice → Record
+### 7.3 Topic page (GitBook reading + required quiz)
 
-The course setup (§7.1) runs this flow once for the whole course. A Teach session runs it for a single goal.
+The centre pane reads like documentation:
 
-**Teach from a goal**
+- the unit › topic title, the status mark, "Builds on {topic}" when relevant, and reading time
+- the "On this page" outline in the course nav
+- "Previous topic" and "Next topic" at the bottom
 
-1. **Goal.** "What do you want to understand?" The student types a goal or picks a concept.
-2. **Measure.** Probes on each concept the goal depends on, in prerequisite order. Each probe takes an answer, a confidence rating and an optional "Your thinking". Probes stop early once the edge of understanding is clear.
-3. **Plan.** The session's plan appears as a highlighted segment of the Path, from the first unready concept to the goal:
-   - The student can respond: "Looks right", "I already know {concept}", or "Change goal".
-   - The plan stays visible as a **plan strip** in the session bar (current concept, visited concepts, the goal).
-   - When an answer shows understanding is different than planned, the plan adapts and the strip updates with one quiet line: "Added {concept} first".
-4. **Teach**, one stage (concept) at a time, the **stage loop**:
-   1. **Predict.** One small question before any explanation, with "Your thinking".
-   2. **Explain.** The material, explained in short sections with **inline images**: figures and slides from the student's sources, diagrams and worked examples. Every section is cited.
-   3. **"I'm ready."** The student decides when they feel ready and presses "I'm ready". SYNQ asks "How confident are you now?" (0-100). This re-estimate starts the quiz.
-   4. **Quiz, iterative.** Checks with confidence:
-      - A wrong answer opens Recovery (§7.5), then an equivalent new question.
-      - The loop continues until the stage's competence is good: Ready, or Building with the gap within ±10.
-      - The student can also stop and return later.
-   5. **Flashcards.** A short card round for the stage's key ideas (Got it / Shaky / Forgot). The cards then join Review.
-   6. **Done.** When competence is good, the stage turns grey with a check on the Path.
-   - A stage only moves on after the quiz loop. Confusions are repaired before anything is built on them.
-5. **Record.** Key ideas from the session are added to their concepts, and evidence updates statuses. The session ends on its summary (§7.6).
+The sequence:
 
-**Session kinds**
+1. **Predict.** One small question in a quiet box at the top, with "Your thinking". The student answers or chooses "Skip". This is logged as `predict`.
+2. **Read.** Short sections, each with a heading:
+   - **inline images**: figures and slides from the sources, diagrams, worked examples
+   - a citation on every section
+   - key ideas marked inside the text
+   - selecting any passage offers **Ask** and **Cite**
+3. **"I'm ready."** The single primary button at the end of the reading. The student decides when they feel ready.
+4. **Flashcards.** A short round on the topic's key ideas (Got it / Shaky / Forgot). It can be skipped with "Skip cards". The cards also join the Library.
+5. **Re-estimate.** "How confident are you now?" (0-100).
+6. **Quiz (required).** Guided, iterative, with confidence and optional "Your thinking" on each answer:
+   - A wrong answer opens Recovery (§7.5), then an equivalent new question.
+   - The quiz ends when competence is good: Ready, or Building with the gap within ±10. The student can stop and resume later (`#quiz`).
+   - The topic is not done until the quiz is done.
+7. **Topic result.** The topic's calibration pair, its status change and the key ideas added.
+   - When competence is good: "Done", and the topic turns grey on the Roadmap.
+   - Primary action: "Next topic".
 
-| Kind | Sequence | Independent? |
-|---|---|---|
-| Measure | estimate per concept → probes (2-3 per concept, no per-item feedback) → reveal: Your estimate vs SYNQ estimate per concept | yes |
-| Teach | goal → (Measure probes if needed) → plan → per stage: Predict → Explain with inline images → "I'm ready" + re-estimate → iterative quiz (Recovery when wrong) → flashcards → Record | no |
-| Practice | a separate session; **one problem at a time**; problems are varied and never name the concept. Flow: attempt (+ thinking) → Check → adaptive hint on a wrong attempt → **Conclude** reveals the worked solution → Next problem | no |
-| Review | cards due → flip → self-rating: Got it / Shaky / Forgot; Forgot three times offers Teach | no |
-| Exam check | estimate for the exam → sample of the scope, no help → result: Your estimate · SYNQ estimate · Check result | yes |
-
-Copy:
-
-- Opening of Measure: "A quick check of where you stand. You'll see how it went at the end."
-- Practice: "Next problem".
+**Opening a done topic** shows the page normally, with a quiet "Done · {date}" line under the title. The quiz can be retaken from the end of the page.
 
 ### 7.4 One answer step
 
@@ -364,47 +400,40 @@ Prompt (+ citation context)
   → "Your thinking" (optional, multiline; type or dictate)
   → "How sure are you?"  Sure · Unsure · Guess · I don't know yet   (one tap, required)
   → correct: short confirmation + citation → Continue
-  → wrong:   "Gap found" → Recovery
+  → wrong:   "Gap found" → Recovery (guided) / next question (exam conditions)
 ```
 
 - Confidence is collected after the answer is chosen and before the result shows.
-- "Your thinking" is stored with the evidence and read by later steps. It is never graded.
-- **Side questions:** in any non-independent step, selecting text shows two actions:
-  - **Ask** opens a side panel tied to that step. The lesson does not move, and the side thread stays reopenable from the step.
-  - **Cite** inserts the selected text as a quote chip into "Your thinking" or the answer field.
+- "Your thinking" is stored with the evidence and is never graded.
+- Under exam conditions: no Recovery, no Ask SYNQ, no per-answer feedback, and both side panes closed.
 
 ### 7.5 Recovery
 
 | Rung | Label | Content | Evidence |
 |---|---|---|---|
 | 1 | Hint | the smallest unblocking hint | `hint` |
-| 2 | See the source | the cited passage, opens the Source reader without losing work | `read` |
+| 2 | See the source | the cited passage in the Source reader, without losing the attempt | `read` |
 | 3 | Worked example / Summary | a cited example or summary | `example` / `summary` |
 | 4 | Try a similar one | an equivalent new item | `answer` |
 
 - "Skip" is always available as a secondary action and is logged as `skip`.
-- The student's attempt stays visible beside the ladder.
+- The attempt stays visible beside the ladder.
 - A wrong answer that reveals a pattern records a Misconception.
 
-### 7.6 Session summary
+### 7.6 Results
 
-Every session ends on its summary. The summary shows:
-
-- status changes, for example "Normalization: Gap found → Building"
-- the gap before and after
-- new misconceptions
-- one Next step
-
-It never shows "8/10 correct".
+- Every topic quiz, Library quiz and flashcard round ends on its result.
+- A result shows status changes (for example, "Normalization: Gap found → Building"), the gap before and after, new misconceptions and one next action.
+- It never shows "8/10 correct".
 
 ### 7.7 Before and after an exam (F4, F5)
 
-- **3 days or fewer before:** Home shows the exam, and the Next step becomes "Start exam check".
-- **After the exam date:** the exam sheet asks "How did you score on {exam}?" once (optional), stores `actualScore`, and archives the exam. The next exam's scope becomes the Path default.
+- **3 days or fewer before:** Home and the Roadmap show the exam, and the Next step becomes "Exam check for {exam}".
+- **After the exam date:** the exam sheet asks "How did you score on {exam}?" once (optional), stores `actualScore`, and archives the exam. The next exam's scope becomes the Roadmap default.
 
 ### 7.8 A source fails (F6)
 
-The failed source row shows its reason and actions: Upload again, Try another format, Remove. Concepts from other sources keep working.
+The source row in the course nav shows its reason and actions: Upload again, Try another format, Remove. Topics from other sources keep working.
 
 Example reason: "Scanned PDFs aren't supported yet. Try a text-based PDF."
 
@@ -413,12 +442,12 @@ Example reason: "Scanned PDFs aren't supported yet. Try a text-based PDF."
 ## 8. Display rules
 
 1. Calibration always reads **Your estimate → SYNQ estimate → Gap**. The order is never reversed.
-2. The Gap is signed and has meaning, for example "+30 · You're more confident than your answers show".
+2. The Gap is signed and has meaning: "+30 · You're more confident than your answers show".
 3. Every estimate has "Based on" text, for example "Based on 6 answers, 2 at apply level, last practiced 2 days ago". With fewer than 3 independent answers, show "Not enough evidence yet".
-4. Status shows as a mark on the Path and as a full label with its reason in the Concept sheet. Mastery percentages never appear on the Path.
-5. No cumulative session score anywhere.
-6. Every explanation, item, card and recovery step carries a citation or "Not backed by a source".
-7. Exams use relative time ("6 days left"); History uses absolute time.
+4. Status shows as a mark on the Roadmap and in the course nav, and as a full label with its reason on the topic result. Mastery percentages never appear on the Roadmap.
+5. No cumulative score anywhere, including the Library.
+6. Every section, item, card, Ask answer and Recovery step carries a citation or "Not backed by a source".
+7. Exams use relative time ("6 days left"); Library history uses absolute time.
 
 ---
 
@@ -427,14 +456,15 @@ Example reason: "Scanned PDFs aren't supported yet. Try a text-based PDF."
 | Condition | Behaviour | Main copy |
 |---|---|---|
 | No courses | Home shows one invitation and one action | "Add your first course" · New course |
-| Source processing | The Path shows the concepts found so far, plus a quiet row | "1 source is still processing" |
-| All sources failed | No Path yet; Sources shows the reasons and actions | "SYNQ couldn't read your sources" |
+| Source processing | The Roadmap shows topics found so far; the source row shows its state | "1 source is still processing" |
+| All sources failed | No Roadmap yet; the course nav shows the reasons and actions | "SYNQ couldn't read your sources" |
 | No exam | Statuses still work; the exam chip reads "No exam yet"; Next step rule 7 is skipped | "No exam yet" · Add exam |
 | Exam passed without a score | Archived after 7 days; the prompt appears once | "How did you score on {exam}?" |
-| Concept removed | Its evidence is kept but not counted; it can be restored | "Concept removed" · Undo |
+| Empty Library | The Library shows the four tools as the invitation | "Create a quiz or flashcards from any topics" |
+| Topic removed | Its evidence is kept but not counted; it can be restored | "Topic removed" · Undo |
 | Fewer than 3 independent answers | No number is shown | "Not enough evidence yet" |
-| Long course (30+ concepts) | Units collapse except the focus unit and the next | unit name · "8 concepts" |
-| Long concept name | Wraps to 2 lines under the station, never truncates mid-word | — |
+| Long course (30+ topics) | Units in the course nav collapse except the current unit | unit name · "8 topics" |
+| Long topic name | Wraps to 2 lines on the Roadmap and in the nav; never truncates mid-word | — |
 | Question seems wrong | Every item offers a report action; the item is excluded from mastery until reviewed | "Report question" |
 
 ---
@@ -451,13 +481,15 @@ Every other state is reached through the product itself:
 | State | How the student gets there |
 |---|---|
 | Empty course | New course → setup survey |
-| First gaps revealed | Finish Measure in setup |
+| First gaps revealed | Finish the quick quiz in setup |
 | Gap found → recovery | Reteach Normalization from the Next step |
+| Topic done (grey) | Finish Normalization's required quiz with good competence |
+| Library entries | Tools → Quiz or Flashcards |
 | Exam close | Exam sheet → change the date to within 3 days |
 | After the exam | Exam sheet → set the date in the past |
 | Source failed | Add a scanned PDF |
 
-The product UI has no state switcher, scenario picker or debug control. Builders who need a state for a screenshot load it through a development-only fixture that never ships in the production build.
+The product UI has no state switcher, scenario picker or debug control. Development-only fixtures for screenshots never ship in the production build.
 
 ---
 
@@ -466,7 +498,8 @@ The product UI has no state switcher, scenario picker or debug control. Builders
 | # | Question | Current default |
 |---|---|---|
 | D1 | Units by source chapter or by prerequisite depth? | Source chapter, editable in setup step 4 |
-| D2 | Your estimate input: dial, slider, or tiles? | Dial on desktop, tiles on mobile; decide in comps |
+| D2 | Estimate input: dial, slider, or tiles? | Dial on desktop, tiles on mobile; decide in comps |
 | D3 | Does Ask SYNQ evidence count toward anything? | Logged as `ask`; never moves the SYNQ estimate |
-| D4 | Final label for the system estimate | "SYNQ estimate" (test "Your answers say" later) |
-| D5 | Exam check length | 10 items or 15 minutes, whichever comes first |
+| D4 | Final label for the system estimate | "SYNQ estimate" |
+| D5 | Exam-conditions quiz length | 10 or 20 items, chosen in the Quiz tool |
+| D6 | Is the topic Predict box skippable? | Yes ("Skip"); logged either way |

@@ -24,7 +24,7 @@ Success for a first-time visitor: within about a minute, without explanation, th
 
 1. Normalization *feels* ready at 85.
 2. The evidence says 55.
-3. The Path shows where that sits on the way to the exam.
+3. The Roadmap shows where that sits on the way to the exam.
 4. One click starts recovery.
 5. The summary shows the gap closing.
 
@@ -48,14 +48,21 @@ SYNQ follows the LearnHarness learning flow. It re-implements the ideas only; Le
 2. "How confident are you with this material?" (0-100).
 3. A quick quiz.
 4. "Where you stand": the competence result.
-5. The roadmap (Path) of stages, all open.
-6. In a stage:
-   - predict
-   - read the material explained with inline images
-   - press "I'm ready" and re-estimate
-   - iterative quiz with recovery
-   - flashcards
-7. When competence is good, the stage turns grey with a check.
+5. The course opens on its **Roadmap**: units of topics, all open.
+6. The student picks a topic. It reads like GitBook:
+   - a small prediction first
+   - then the material in sections with inline images and citations
+7. At the end of the topic:
+   - "I'm ready"
+   - flashcards (skippable)
+   - "How confident are you now?"
+   - a **required** quiz, iterative, with recovery
+8. When competence is good, the topic turns grey with a check.
+9. Beside every course, the **Tools** pane works like NotebookLM's studio:
+   - create a quiz or flashcards from any selection of topics or sources
+   - ask SYNQ about a passage
+   - everything created is kept in the **Library**
+   - the course nav and Tools both open and close to give the reading room.
 
 **The phases behind it:**
 
@@ -86,7 +93,7 @@ What SYNQ adds on top of that flow:
 
 - **Course setup.** The student brings sources (PDF, slides, notes; links and video are planned) and sets one or more exams with a date and a scope. Concepts are extracted from the sources, grouped into units, and edited by the student.
 - **Workflow.** Measure → Plan → Teach → Practice → Record:
-  - The **Path** expresses the plan.
+  - The **Roadmap** expresses the plan.
   - **Sessions** do the teaching and practice.
   - **Calibration** and **History** record what happened.
 - **Estimate first.** The student always gives their own estimate before SYNQ reveals its own for the same target.
@@ -175,4 +182,5 @@ React 18, Vite 5, react-router 6, lucide-react, self-hosted Plus Jakarta Sans an
 - **Content:**
   - Status is never colour-only: shape and text accompany it.
   - Numbers read in one logical order at every width.
-  - Below 768 px the Path becomes a vertical line, never a pan-and-zoom graph.
+  - Below 768 px the Roadmap becomes a vertical line, never a pan-and-zoom graph.
+  - Side panes open and close from visible buttons and the keyboard, and never trap focus when docked.

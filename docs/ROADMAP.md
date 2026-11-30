@@ -17,12 +17,12 @@ Read with `AGENTS.md`, `PRODUCT.md`, `IA.md`, `DESIGN.md` and `TASTE.md`.
 | Phase | Focus | Output | Skills | Gate (Heika) |
 |---|---|---|---|---|
 | **0. Code foundation** | Groundwork, no new screens | See the Phase 0 detail below | impeccable | Build and checks pass; the app renders dark with the right fonts; every IA route resolves |
-| **1. Shell** | Quizlet-style navigation | Sidebar, top bar, Home (Continue card, courses row), Your courses, course header with section pills and exam chip, Ask SYNQ pill | impeccable, design-taste-frontend | Screenshots at 1440 and 375, on an empty course and on the reference workspace |
-| **2. Path + Concept sheet** | Signature moment 1 | Units and stations, concept glyphs, status marks, the you-are-here ring, the Next step card, the vertical mobile Path; the Concept sheet with the calibration pair and key ideas | impeccable (`shape`, then `generate` 2-3 variants), frontend-design | **Heika picks a variant. The visual direction locks here.** |
-| **3. Setup survey** | Signature moment 2 | One-question steps: upload, confidence dial (0-100), quick quiz with confidence and "Your thinking", the "Where you stand" competence result, the Path reveal transition | impeccable, frontend-design | Clickable from "New course" to the revealed Path |
-| **4. Learning flow (LearnHarness)** | The core of the product | Teach from a goal and the stage loop: plan strip, Predict → Explain with inline images → "I'm ready" + re-estimate → iterative quiz with Recovery → flashcards → stage done (grey); Ask and Cite side questions; Session summary with status changes | impeccable | The one-minute story works: Normalization 85 → 55 → Reteach → the gap shrinks |
-| **5. Practice and checks** | Independent evidence | Practice with one problem at a time (Conclude, Next problem), Review cards, Exam check, Exam sheet | impeccable | Every session kind runs end to end |
-| **6. Supporting screens** | Completeness | Calibration, Sources and the Source reader, History, Settings, Help, Landing (`/welcome`) | impeccable, design-taste-frontend (landing) | Every link works; no dead ends |
+| **1. Shell + course workspace** | Quizlet-style navigation and the three-pane course | Global sidebar (collapsible to rail), top bar, Home (Continue card, courses row), Your courses; the course workspace with the collapsible course nav (units, topics, On this page, Sources) and the collapsible Tools pane (tool tiles and the Library list, still empty), with pane toggles, `[` and `]`, and the responsive drawer and sheet behaviour (IA §6.2) | impeccable, design-taste-frontend | Screenshots at 1440 and 375, on an empty course and on the reference workspace |
+| **2. Roadmap** | Signature moment 1 | Units and stations, topic glyphs, status marks, grey-when-done, the you-are-here ring, the Next step card, the vertical mobile Roadmap; the Roadmap header with the exam chip, readiness and the small calibration pair; the Calibration view | impeccable (`shape`, then `generate` 2-3 variants), frontend-design | **Heika picks a variant. The visual direction locks here.** |
+| **3. Setup survey** | Signature moment 2 | One-question steps: upload, confidence dial (0-100), quick quiz with confidence and "Your thinking", the "Where you stand" competence result, the Roadmap reveal transition | impeccable, frontend-design | Clickable from "New course" to the revealed Path |
+| **4. Topic page** | The core of the product | The GitBook-style topic page: Predict box, sections with inline images and citations, key ideas, "I'm ready" → flashcards (skippable) → re-estimate → required quiz with Recovery → topic result → grey on the Roadmap; Previous/Next topic; selection toolbar with Ask and Cite | impeccable | The one-minute story works: Normalization 85 → 55 → Reteach → the gap shrinks |
+| **5. Tools and Library** | NotebookLM-style studio | Quiz tool (scope picker, length, Guided or Exam conditions), Flashcards tool, Ask SYNQ thread, Learn toward a goal (probes, plan on the Roadmap, plan strip); Library rows, filters and History; running a Library quiz or flashcards in the centre; Exam sheet | impeccable | Every session kind runs end to end |
+| **6. Supporting screens** | Completeness | Source reader, source states in the course nav, Settings, Help, Landing (`/welcome`) | impeccable, design-taste-frontend (landing) | Every link works; no dead ends |
 | **7. Finish** | Quality | `adapt` (375 px, rail, drawer), `harden` (IA §9), `audit` (a11y, contrast), the design-taste audit, `polish`, then `document` (refresh) to turn DESIGN.md from seed into record, and the finish-reviewer | all three | Ready to present |
 | **8. LLM architecture** | After frontend approval | Generation provider, backend and source processing design; replaces the content-module functions from Phase 0 | planner agent | Heika's decision |
 
@@ -30,7 +30,8 @@ Read with `AGENTS.md`, `PRODUCT.md`, `IA.md`, `DESIGN.md` and `TASTE.md`.
 
 - **Phases 0 and 1 come first** because every screen depends on tokens, routes and the shell.
 - **Phases 2 and 3 are the signature moments.** The visual direction locks in Phase 2, early, so the stiffness problem cannot return late.
-- **Phase 4 needs the Path**, because the plan strip and the summary update it.
+- **Phase 4 needs the Roadmap**, because a finished topic greys its station.
+- **Phase 5 comes after the topic page**, because Library quizzes reuse the quiz, Recovery and result components built there.
 - **The landing page comes last**, since it shows the finished product.
 - **The LLM architecture plugs into the content-module seam** created in Phase 0.
 
