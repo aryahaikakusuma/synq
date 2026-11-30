@@ -97,7 +97,7 @@ function load() {
 }
 
 function loadPrefs() {
-  const defaults = { theme: 'light', motion: 'system', shortcuts: true, sidebar: 'expanded', language: 'id', enterSends: false };
+  const defaults = { theme: 'dark', motion: 'system', shortcuts: true, sidebar: 'expanded', language: 'id', enterSends: false };
   try {
     return { ...defaults, ...JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') };
   } catch {
