@@ -59,5 +59,6 @@ Each file wins for the thing it owns. Do not invent educational claims, source e
 ## Before a commit
 
 - `npm run build` passes, and every check in `scripts/` passes (when present).
-- UI changes get screenshots at 1440 px and 375 px, on an empty course and on the reference workspace, in the dark theme (light when touched).
+- UI changes get screenshots at 1440 px and 1280 px in the light theme, on an empty course and on the reference workspace, plus one 375 px smoke screenshot. **Web is the priority; mobile is complementary.**
+- Never leave a reachable route that shows only a heading. Show real content from the content module, or don't link the route yet.
 - Ask Heika before pushing, opening a PR, adding a dependency, or touching anything outside this repository.

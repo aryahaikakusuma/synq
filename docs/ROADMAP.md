@@ -14,26 +14,45 @@ Read with `AGENTS.md`, `PRODUCT.md`, `IA.md`, `DESIGN.md` and `TASTE.md`.
 
 ## Phases
 
-| Phase | Focus | Output | Skills | Gate (Heika) |
-|---|---|---|---|---|
-| **0. Code foundation** | Groundwork, no new screens | See the Phase 0 detail below | impeccable | Build and checks pass; the app renders dark with the right fonts; every IA route resolves |
-| **1. Shell + course workspace** | Quizlet-style navigation and the three-pane course | Global sidebar (collapsible to rail), top bar, Home (Continue card, courses row), Your courses; the course workspace with the collapsible course nav (units, topics, On this page, Sources) and the collapsible Tools pane (tool tiles and the Library list, still empty), with pane toggles, `[` and `]`, and the responsive drawer and sheet behaviour (IA §6.2) | impeccable, design-taste-frontend | Screenshots at 1440 and 375, on an empty course and on the reference workspace |
-| **2. Roadmap** | Signature moment 1 | Units and stations, topic glyphs, status marks, grey-when-done, the you-are-here ring, the Next step card, the vertical mobile Roadmap; the Roadmap header with the exam chip, readiness and the small calibration pair; the Calibration view | impeccable (`shape`, then `generate` 2-3 variants), frontend-design | **Heika picks a variant. The visual direction locks here.** |
-| **3. Setup survey** | Signature moment 2 | One-question steps: upload, confidence dial (0-100), quick quiz with confidence and "Your thinking", the "Where you stand" competence result, the Roadmap reveal transition | impeccable, frontend-design | Clickable from "New course" to the revealed Path |
-| **4. Topic page** | The core of the product | The GitBook-style topic page: Predict box, sections with inline images and citations, key ideas, "I'm ready" → flashcards (skippable) → re-estimate → required quiz with Recovery → topic result → grey on the Roadmap; Previous/Next topic; selection toolbar with Ask and Cite | impeccable | The one-minute story works: Normalization 85 → 55 → Reteach → the gap shrinks |
-| **5. Tools and Library** | NotebookLM-style studio | Quiz tool (scope picker, length, Guided or Exam conditions), Flashcards tool, Ask SYNQ thread, Learn toward a goal (probes, plan on the Roadmap, plan strip); Library rows, filters and History; running a Library quiz or flashcards in the centre; Exam sheet | impeccable | Every session kind runs end to end |
-| **6. Supporting screens** | Completeness | Source reader, source states in the course nav, Settings, Help, Landing (`/welcome`) | impeccable, design-taste-frontend (landing) | Every link works; no dead ends |
-| **7. Finish** | Quality | `adapt` (375 px, rail, drawer), `harden` (IA §9), `audit` (a11y, contrast), the design-taste audit, `polish`, then `document` (refresh) to turn DESIGN.md from seed into record, and the finish-reviewer | all three | Ready to present |
-| **8. LLM architecture** | After frontend approval | Generation provider, backend and source processing design; replaces the content-module functions from Phase 0 | planner agent | Heika's decision |
+Re-planned on 2026-11-30 after the Phase 1 review:
+
+- The UI moves to **light-first indigo on a white base**.
+- The plan is **web first, mobile complementary**.
+- **Content is visible early**: the topic page moves ahead of the Roadmap.
+- **No backend and no LLM** until the web UI is approved.
+
+| Phase | Status | Focus | Output | Skills | Gate (Heika) |
+|---|---|---|---|---|---|
+| **0. Code foundation** | done | Groundwork | See the Phase 0 detail below | impeccable | passed |
+| **1. Shell + course workspace** | built, not merged | Navigation and the three-pane course | Global sidebar, top bar, Home, Your courses, course workspace with collapsible panes | impeccable, design-taste-frontend | Superseded by 1R |
+| **1R. Retheme and shell fixes** | next | Make the shell match the new DESIGN.md | See the Phase 1R detail below | impeccable, design-taste-frontend, frontend-design | Light indigo shell at 1440 and 1280; glyphs clean; no scrollbars or floating toggles; no heading-only screens |
+| **2. Topic page** | | The core of the product, with real content | GitBook-style topic page with the Predict box, sections with inline images and citations, and key ideas; "I'm ready" → flashcards (skippable) → re-estimate → required quiz with Recovery → topic result; Previous/Next; selection toolbar with Ask and Cite | impeccable, frontend-design | Normalization reads well and the one-minute story works: 85 → 55 → Reteach → the gap shrinks |
+| **3. Roadmap** | | Signature moment | Units and stations with glyph tiles, status marks, grey-when-done, the you-are-here ring and the Next step card; header with exam chip, readiness and calibration pair; Calibration view | impeccable (`shape`, then `generate` 2-3 variants), frontend-design | **Heika picks a variant** |
+| **4. Setup survey** | | Signature moment | Upload, confidence dial, quick quiz with confidence and "Your thinking", "Where you stand", the Roadmap reveal | impeccable, frontend-design | Clickable from "New course" to the revealed Roadmap |
+| **5. Tools and Library** | | NotebookLM-style studio | Quiz tool (scope, length, Guided or Exam conditions), Flashcards tool, Ask SYNQ thread, Learn toward a goal; Library rows, filters and History; Exam sheet | impeccable | Every quiz and card flow runs end to end |
+| **6. Supporting screens** | | Completeness | Source reader, source states, Settings, Help, Landing (`/welcome`) | impeccable, design-taste-frontend (landing) | Every link works |
+| **7. Web finish** | | Quality at 1280-1440 | `harden` (IA §9), `audit` (a11y, contrast), design-taste audit, `polish`, finish-reviewer, `document` refresh | all three | Ready to present on web |
+| **7M. Mobile pass** | | Complementary | `adapt` to 375 px: sheets, vertical Roadmap, the reading column | impeccable | Works and reads well on a phone |
+| **8. LLM architecture** | later | After the web UI is approved | Generation provider, backend and source processing; replaces the content-module functions | planner agent | Heika's decision |
 
 ## Why this order
 
-- **Phases 0 and 1 come first** because every screen depends on tokens, routes and the shell.
-- **Phases 2 and 3 are the signature moments.** The visual direction locks in Phase 2, early, so the stiffness problem cannot return late.
-- **Phase 4 needs the Roadmap**, because a finished topic greys its station.
-- **Phase 5 comes after the topic page**, because Library quizzes reuse the quiz, Recovery and result components built there.
-- **The landing page comes last**, since it shows the finished product.
-- **The LLM architecture plugs into the content-module seam** created in Phase 0.
+- **1R first.** Every later screen inherits the shell's colour, glyphs and panes. Fixing them once now avoids repainting every phase.
+- **The topic page before the Roadmap.** Heika needs to see real material on screen to judge the product, and the topic page is where most time is spent.
+- **The Roadmap and Survey stay signature moments.** They get variants and Heika picks.
+- **Mobile is a dedicated pass after the web finish**, so it never pulls desktop decisions down.
+- **The LLM plugs into the content-module seam** from Phase 0, after the UI is approved.
+
+## Phase 1R detail
+
+| Task | What |
+|---|---|
+| 1R.1 | **Tokens.** Rewrite `src/styles/tokens.css` from the DESIGN.md v4 frontmatter. Light is the default; dark lives under `[data-theme="dark"]`. Remove every old blue and navy value, and grep for leftovers. |
+| 1R.2 | **Shell.** Canvas with white panes and 12 px gutters; sidebar rows with the `indigo-wash` active state; top bar with a neutral "+"; no visible scrollbars except a thin hover scrollbar on real overflow. |
+| 1R.3 | **Glyphs.** Rebuild `Glyph.jsx` as a contained `indigo-wash` tile with 2 clipped shapes inside a safe padding, deterministic per seed, plus a greyed variant for done topics. Add a test that no shape exceeds the tile bounds. |
+| 1R.4 | **Panes.** White rounded panes with a pane header and collapse button. A collapsed pane is a 44 px strip with one icon button. Remove the floating circular handles. Keep `[`, `]`, the remembered state and the responsive drawers. |
+| 1R.5 | **No heading-only screens.** Every reachable route shows real content in a plain layout until its phase: the topic page renders Normalization's sections and images from the content module; the setup survey renders step 1; Tools shows the four tool tiles and the empty Library. |
+| 1R.6 | **Review.** Run `critique` on Home and the course workspace. Screenshots at 1440 and 1280 (light), plus a 375 smoke shot. |
 
 ## Phase 0 detail
 

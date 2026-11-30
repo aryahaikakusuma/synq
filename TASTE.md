@@ -65,9 +65,14 @@ Each entry records what we saw, why it happened, and the rule that now prevents 
 | F11 | **The demo toolbar took ~150 px** of product space, with two sentences of explanation. | Treated as a feature, not a dev control | No state switcher in the product at all. States are reached through real flows; screenshots use development-only fixtures (IA §10). |
 | F12 | **Default scenario S1** (everything "Not measured") made the first impression monochrome and empty. | States were ordered by time, and the first one became the default | SYNQ opens on the reference workspace, mid-semester. Design the rich state first, then the empty course. |
 | F13 | **Side-tab accent bars** (a coloured border on one side of rounded boxes) in active nav and learning blocks (original `pages.css:306`, `learning.css:286-304`). | Old "orange bar = position" rule | Banned. Use a fill step, a leading mark, or the you-are-here ring. |
-| F14 | **Light clinical desk** (#F6F7FB + white cards + hairlines). It read as an admin dashboard. | Inherited from the first design system; never challenged | Dark-first ink world with tonal layering (DESIGN). |
+| F14 | **Light clinical desk** (#F6F7FB + white cards + hairlines on everything + tactile edges on cards). It read as an admin dashboard. | Inherited from the first design system; never challenged | Light stays, but as white panes on a pale indigo canvas, big type, glyph tiles, and hairlines only around panes (DESIGN Elevation). |
 | F15 | **Section labels as implementation terms** ("Static demo sources", "Demo scenarios") reached the UI. | Internal names reused as visible labels | Name things by what the student controls and recognises (IA §4 terms only). |
 | F16 | **Agents defaulted to the safest rendition**: "refine, don't redesign", "existing tokens only", "ask before new values", ponytail-minimal edits on UI. | Guardrails without a direction; three layers all saying "change little" | Direction first (this file + DESIGN Overview). "Smallest change" limits scope, never ambition. |
+| F17 | **Dark navy canvas with saturated royal blue** everywhere. It read as a Quizlet copy, and Heika asked for indigo on a white base. | The dark-first decision and a blue token taken too literally from the references | Light-first white base, indigo brand, orange "you". References set structure, never colour. |
+| F18 | **Broken glyphs**: the dot and the quarter shapes spilled outside the icon and overlapped neighbours in the sidebar. | Shapes were positioned freely, with no tile or clip | Every glyph is a contained `indigo-wash` tile with clipped shapes inside a safe padding (DESIGN Glyphs). |
+| F19 | **Heading-only screens**: Setup survey and the Normalization topic showed only a title, so the build looked broken during review. | Phases deferred content and left placeholders reachable | Every reachable route shows real content from the content module, even in a plain layout; unbuilt flows are not linked. |
+| F20 | **Native scrollbars and scroll arrows** in the sidebar and rail. | Overflow left at the browser default | No visible scrollbar unless the content overflows, then a thin hover scrollbar. |
+| F21 | **Large circular pane toggles floating over the content** at both screen edges. | Collapsed panes were drawn as floating buttons | A collapsed pane folds into a slim strip on the canvas with one icon button. |
 
 ---
 
@@ -86,7 +91,7 @@ Each entry records what we saw, why it happened, and the rule that now prevents 
 ## 5. Pre-flight checklist (run before every screen commit)
 
 - [ ] I can name this screen's **one focal element** and **one primary action** in one line.
-- [ ] Exactly one blue-filled button is visible, and no two actions share an intent.
+- [ ] Exactly one indigo-filled button is visible, and no two actions share an intent.
 - [ ] No header stack: at most a title row and pills above the content.
 - [ ] The tactile edge appears only on pressables.
 - [ ] No outlines on panels, no side-stripe accents, no decorative dots, no section-number eyebrows.
@@ -95,9 +100,11 @@ Each entry records what we saw, why it happened, and the rule that now prevents 
 - [ ] No UI string mentions demo, prototype, static, synthetic, mock, simulated, or "not live".
 - [ ] No UI string explains the layout.
 - [ ] No em-dash or en-dash characters in UI copy.
-- [ ] Button labels fit on one line at 1280 px and at 375 px.
+- [ ] Button labels fit on one line at 1280 px (and still at 375 px).
 - [ ] Status is understandable without colour.
-- [ ] Checked on an empty course and on the reference workspace, at 1440 px and 375 px, in dark and light.
+- [ ] Checked on an empty course and on the reference workspace at 1440 px and 1280 px in the light theme; smoke-checked at 375 px and in dark.
+- [ ] With the logo covered, the screen could not pass for Quizlet.
+- [ ] No screen in the build shows only a heading; every route shows real content.
 - [ ] Inside a course: checked with both side panes open, both closed, and each one alone; nothing overlaps and the centre stays readable.
 - [ ] Reduced motion gives the same information instantly.
 - [ ] Variants, dev routes, state switchers and debug UI are gone from the product build.

@@ -106,9 +106,8 @@ What SYNQ adds on top of that flow:
   - The Database Systems final is in 6 days, counted from today.
   - Normalization: Your estimate 85, SYNQ estimate 55, Gap +30, status Gap found.
 - **Screens it must work on:**
-  - student laptops (1280-1440 px)
-  - projectors in bright rooms (presentations, classes)
-  - phones at 375 px
+  - **Web first:** student laptops and desktops (1280-1440 px), and projectors in bright rooms. This is where the design is set and judged.
+  - **Mobile, complementary:** phones at 375 px must work and read well, but they never drive a desktop decision.
 
 ## Capabilities and Constraints
 
@@ -134,14 +133,14 @@ React 18, Vite 5, react-router 6, lucide-react, self-hosted Plus Jakarta Sans an
 ## Brand Commitments
 
 - **Name:** SYNQ. The copy addresses the student as "you", uses sentence case, and never shames.
-- **Visual base: redesign.** The previous light "study desk" look is retired; treat it as evidence, not authority.
+- **Visual base: redesign.** Both earlier looks are retired: the outlined light desk and the dark navy attempt. Treat them as evidence, not authority.
 - **Kept brand core** (binding):
-  - **Blue** means action and structure.
+  - **Indigo** means action and structure. SYNQ is indigo, not royal blue, and never navy-and-blue like Quizlet.
   - **Orange** means "you": your estimate, "you are here", the citation dot, and the Gap found mark. Orange is never a second call-to-action colour.
   - The **citation stamp**: dashed outline, orange dot, mono locator.
   - **Mono numerals** for estimates, counts and locators.
   - Typefaces: **Plus Jakarta Sans** (UI and display) and **JetBrains Mono** (numbers and locators).
-- **Theme:** dark-first; light is derived and supported.
+- **Theme:** light-first, with a **white base**. A dark theme is derived and supported.
 - **References**, in Heika's words: "seperti tampilan di Quizlet dengan Survei dan Roadmap seperti Brilliant."
   - Quizlet sets the shell and library.
   - Brilliant sets the onboarding survey and the course roadmap.
