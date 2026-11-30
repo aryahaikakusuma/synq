@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "test": "node --test scripts/check-copy.test.mjs",
+    "check:copy": "node scripts/check-copy.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

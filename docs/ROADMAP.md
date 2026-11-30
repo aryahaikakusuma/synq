@@ -44,3 +44,13 @@ Read with `AGENTS.md`, `PRODUCT.md`, `IA.md`, `DESIGN.md` and `TASTE.md`.
 | 0.4 | **Tokens.** Rewrite `src/styles/tokens.css` from the DESIGN.md frontmatter, dark default plus light. Keep the font loading. | DESIGN.md |
 | 0.5 | **Route skeleton** for IA §5, with redirects from the old routes. Each new route renders its screen name and nothing else, until its phase builds it. | IA §5, §11 of the old routes |
 | 0.6 | A development-only state fixture loader, excluded from the production build | IA §10 |
+
+## Phase 0 progress
+
+- 0.1: Ported only `src/copy/en.js` and `scripts/check-copy.mjs` via `git show`, without merging the archive. Removed the state-picker copy, renamed obsolete namespaces, added the v4 terms, exam chip and verb-only Next step labels. The old screens are unchanged until task 0.5; they do not yet consume this module.
+- Checks for 0.1: `npm run build` passed (Vite 5.4.21, 1613 modules, 3.97s); `npm test` passed (13 tests, 0 failures); `node scripts/check-copy.mjs` passed (0 references across 23 source files). Node's built-in test runner covers the copy checker until Vitest is added in task 0.3.
+
+## Gotchas
+
+- The harness opened the parent workspace, not the nested app repository. The first document reads failed and impeccable context inspected that parent. Located the six documents, read them in order, checked the nested repository was clean on `main`, and moved the session into `synq-study-app` before editing app files. Do not infer missing product context from the parent folder.
+- The archive copy included a state-picker namespace and obsolete assumptions that recovery or assisted practice could move the estimate. Removed the picker labels and corrected that recovery/independent-check wording during the port; do not reuse old status transitions as domain rules.
