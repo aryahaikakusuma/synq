@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { matchRoutes } from 'react-router-dom';
+import { screenRoutes, redirectRoutes, redirectTarget } from '../src/routes.js';
+import { en } from '../src/copy/en.js';
 
 const origin = process.env.SYNQ_CHECK_URL ?? 'http://127.0.0.1:5173';
 assert.ok(['127.0.0.1', 'localhost'].includes(new URL(origin).hostname));
@@ -56,6 +59,35 @@ try {
     const ready = () => { if (document.querySelector('h1')) resolve(); else requestAnimationFrame(ready); }; ready();
   })`);
   await evaluate('document.fonts.ready.then(() => true)');
+  const samplePath = (path) => path === '*' ? '/not-a-route' : path
+    .replace(':courseId', 'database-systems').replace(':conceptId', 'normalization')
+    .replace(':sourceId', 'src-db-pdf').replace(':examId', 'database-systems-final')
+    .replace(':sessionId', 's-db').replace(':deckId', 'deck-testing');
+  async function navigate(path, heading, expectedPath = path) {
+    await evaluate(`history.pushState({}, '', ${JSON.stringify(path)}); window.dispatchEvent(new PopStateEvent('popstate'));`);
+    await evaluate(`new Promise((resolve, reject) => {
+      let frames = 0;
+      const ready = () => {
+        if (document.querySelector('h1')?.textContent === ${JSON.stringify(heading)} && location.pathname === ${JSON.stringify(expectedPath)}) resolve();
+        else if (++frames > 300) reject(new Error('Route did not settle: ' + location.pathname));
+        else requestAnimationFrame(ready);
+      }; ready();
+    })`);
+    assert.equal(await evaluate('document.querySelectorAll("h1").length'), 1);
+    assert.equal(await evaluate('document.querySelector("main").textContent'), heading);
+  }
+  for (const route of screenRoutes) await navigate(samplePath(route.path), en.screens[route.screen]);
+  for (const route of redirectRoutes) {
+    const path = samplePath(route.path);
+    const { params } = matchRoutes(redirectRoutes, path).at(-1);
+    const target = redirectTarget(route.kind, params);
+    const screen = matchRoutes(screenRoutes, target).at(-1).route.screen;
+    await navigate(path, en.screens[screen], target);
+  }
+  await navigate('/library#p21', en.screens.sources, '/courses/database-systems/sources');
+  assert.equal(await evaluate('location.hash'), '#p21');
+  await navigate('/', en.screens.home);
+  console.log(`Routes: ${screenRoutes.length} headings and ${redirectRoutes.length} redirects passed; citation hash preserved.`);
   for (const theme of ['dark', 'light']) {
     await evaluate(`document.documentElement.dataset.theme = '${theme}'`);
     for (const [width, height] of [[1440, 900], [375, 812]]) {

@@ -202,7 +202,7 @@ export const en = {
   },
   meta: {
     language: 'en',
-    title: 'SYNQ : Study workspace',
+    title: 'SYNQ: Study workspace',
     languageName: 'English',
   },
   shared: {

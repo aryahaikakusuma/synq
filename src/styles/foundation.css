@@ -1,0 +1,35 @@
+/* Phase 0 renders only route headings. No shell or screen composition yet. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-width: 0;
+  min-height: 100dvh;
+  background: var(--canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-body-leading);
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--action-text);
+  scrollbar-color: var(--border-control) var(--canvas);
+}
+main {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: var(--space-7);
+}
+h1 {
+  margin: 0;
+  font-size: var(--type-headline-size);
+  font-weight: var(--type-headline-weight);
+  line-height: var(--type-headline-leading);
+  letter-spacing: var(--type-headline-tracking);
+  overflow-wrap: break-word;
+}
+::selection { background: var(--action); color: var(--on-action); }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+@media (max-width: 767px) {
+  main { padding: var(--space-7) var(--space-4); }
+}

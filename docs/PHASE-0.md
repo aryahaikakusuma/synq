@@ -141,3 +141,30 @@ Reduced motion: all four durations are 0ms.
 ```
 
 Token captures are intermediate, on the inherited screens, not a screen-design approval. The final heading-only captures supersede them. Empty-course/reference comparisons are performed after the fixture task 0.6, preserving task order.
+
+### 0.5
+
+```text
+npm run build
+✓ built in 1.13s
+
+npm test
+ℹ tests 20
+ℹ pass 20
+ℹ fail 0
+Test Files 2 passed (2)
+Tests 67 passed (67)
+
+node scripts/check-copy.mjs
+Copy checks passed: 24 references across 30 source files; plural, interpolation and accessibility labels verified.
+
+node scripts/browser-check.mjs docs/phase-0-screenshots/0.5
+Routes: 17 headings and 11 redirects passed; citation hash preserved.
+dark 1440px: background rgb(14, 19, 48); self-hosted UI font; no horizontal overflow
+dark 375px: background rgb(14, 19, 48); self-hosted UI font; no horizontal overflow
+light 1440px: background rgb(244, 245, 251); self-hosted UI font; no horizontal overflow
+light 375px: background rgb(244, 245, 251); self-hosted UI font; no horizontal overflow
+Reduced motion: all four durations are 0ms.
+```
+
+Legacy redirects preserve search/hash. Known legacy session and deck IDs retain their course; unknown IDs fall back to Database Systems because legacy URLs contain no course. `/learn/new` leads to setup, `/practice/new` to the reference Path. The old Python course is outside the specified reference workspace and is not reconstructed. Old page files remain in git, but the app imports none of them.

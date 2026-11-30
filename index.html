@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="id" data-theme="light">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>SYNQ — Ruang belajar</title>
+    <title>SYNQ</title>
     <script>
       try {
         var q = new URLSearchParams(location.search).get('theme');
         if (q === 'light' || q === 'dark') sessionStorage.setItem('synq.themeOverride', q);
         var p = JSON.parse(localStorage.getItem('synq.prefs') || '{}');
-        var t = sessionStorage.getItem('synq.themeOverride') || p.theme || 'light';
+        var t = sessionStorage.getItem('synq.themeOverride') || p.theme || 'dark';
         if (t === 'system') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.dataset.theme = t;
       } catch (e) {}

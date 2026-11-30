@@ -9,13 +9,11 @@ import '@fontsource/jetbrains-mono/500.css';
 import '@fontsource/jetbrains-mono/600.css';
 import '@fontsource/jetbrains-mono/700.css';
 import './styles/tokens.css';
-import './styles/base.css';
-import './styles/components.css';
-import './styles/shell.css';
-import './styles/learning.css';
-import './styles/pages.css';
-import './styles/landing.css';
+import './styles/foundation.css';
+import { en } from './copy/en.js';
 import App from './App.jsx';
+
+document.title = en.meta.title;
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
