@@ -2,7 +2,7 @@
 name: SYNQ Foundation — Strategic IA & Design Brief
 version: 0.1 (for Heika's review)
 date: 2026-11-30
-status: proposal. Nothing here is applied to the repo yet.
+status: historical reasoning. Applied on 2026-11-30 as PRODUCT.md, IA.md v4, DESIGN.md (seed), TASTE.md and AGENTS.md. Where this brief differs from those files, they win. Superseded parts include the §9 execution plan (the foundation now lives on `main`; there is no `design/foundation` branch) and the advice to drop frontend-design (Heika chose to use all three skills; see TASTE.md §6).
 feeds: PRODUCT.md, IA.md, DESIGN.md, AGENTS.md (rewrite after approval)
 inputs:
   - Synq_Product_Document_v3.docx (product truth: calibration)

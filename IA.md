@@ -214,21 +214,22 @@ Content is listed in **priority** order. Composition is free within the focal an
 
 One recommendation, never a list. Rules are evaluated in order; the first match wins.
 
-| # | Condition | Button label |
-|---|---|---|
-| 1 | An unfinished session exists | Resume session |
-| 2 | A source in the active course failed | Fix source |
-| 3 | A concept in the nearest exam's scope is Gap found | Reteach {concept} |
-| 4 | Concepts in scope are Not measured | Measure {n} concepts (max 5, prerequisite order) |
-| 5 | Cards are due | Review {n} cards |
-| 6 | A concept is Building | Practice {concept} (the one most others require) |
-| 7 | Exam ≤ 3 days and no Exam check yet | Start exam check |
-| 8 | Everything in scope is Ready | Light review |
+| # | Condition | Card title | Button |
+|---|---|---|---|
+| 1 | An unfinished session exists | Resume {session kind}: {concept} | Resume |
+| 2 | A source in the active course failed | Fix {source title} | Fix source |
+| 3 | A concept in the nearest exam's scope is Gap found | Reteach {concept} | Reteach |
+| 4 | Concepts in scope are Not measured | Measure {n} concepts (max 5, prerequisite order) | Start |
+| 5 | Cards are due | Review {n} cards | Start |
+| 6 | A concept is Building | Practice {concept} (the one most others require) | Practice |
+| 7 | Exam ≤ 3 days and no Exam check yet | Exam check for {exam} | Start |
+| 8 | Everything in scope is Ready | Light review | Start |
 
-Each Next step carries one reason line, for example:
+The concept name lives in the card title, never in the button, so button labels stay one line however long a concept name is. Each Next step carries one reason line, for example:
 
 > **Reteach Normalization**
 > You estimated 85. Your answers point to 55. Final in 6 days.
+> [Reteach]
 
 ---
 
@@ -242,7 +243,7 @@ Each Next step carries one reason line, for example:
 | Top bar | Search ("Search your sources and concepts"); "+" (New course / Add source); profile |
 | Course header | Glyph, course name, exam chip (`Final · 6 days`); section pills: Path · Calibration · Sources · Cards · History |
 | Ask SYNQ | Floating pill, bottom centre, only inside a course; opens the tutor panel grounded in that course |
-| Session | Focus mode: sidebar and top bar hidden; slim bar with course › session kind › concept, step progress, Exit |
+| Session | Focus mode: sidebar, top bar and floating pill hidden; slim bar with course › session kind › concept, step progress, Ask SYNQ (quiet button, same panel), Exit. Asking during an independent session (Measure, Exam check) is not offered. |
 
 The sidebar never lists sessions. Unfinished sessions surface on Home and in History.
 

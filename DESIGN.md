@@ -180,7 +180,7 @@ components:
 - dashed citation stamps
 - mono numerals for every estimate
 
-**Spend boldness in one place.** The calibration reveal and the Path get the craft budget. Everything else is quiet, familiar library UI.
+**Spend boldness in two places only.** The calibration reveal and the Path get the craft budget. Everything else is quiet, familiar library UI.
 
 **Dials** (from the taste skill, for app surfaces):
 
@@ -206,10 +206,10 @@ The landing page runs at 7 / 6 / 3.
 | `ink-selected` | selected rows, pressed tiles | never used for text backgrounds below `chalk-soft` |
 | `ink-edge` | the 4 px lower edge on pressables | shape, not shadow |
 | `chalk` / `chalk-soft` / `chalk-faint` | text tiers | faint only on `ink-night` and `ink-raised` (meta, timestamps) |
-| `line-control` | the rare outline: inputs on focus, dashed citation, unselected radio | ≥ 3:1 on raised and lifted |
+| `line-control` | the rare outline: inputs on focus, dashed citation, unselected radio | ≥ 3:1 on raised and lifted. The only other outlines in the system are the active section pill (2 px chalk) and selected or checked answer options. |
 | `signal-blue` | primary action fill, selected pill indicator, progress fill, SYNQ estimate marker | exactly one blue-filled button per screen |
 | `signal-blue-text` | links and blue text on dark | |
-| `you-orange` | "you": Your estimate marker, the you-are-here ring on the focus station, citation dot, the gap span's start | never a button, never a warning, never text on `ink` (use `you-orange-text`) |
+| `you-orange` | "you": Your estimate marker, the you-are-here ring on the focus station, citation dot, the gap span's start, and the Gap found mark (a gap is your estimate running ahead of your evidence) | never a button, never a warning, never text on `ink` (use `you-orange-text`). The you-are-here ring is always the largest orange element on screen. |
 | `evidence-green` | correct answer, Ready mark | feedback only |
 | `alert-rose` | chosen-wrong answer, failed source, destructive actions | **not** used for Gap found; a gap is not a failure |
 
@@ -289,7 +289,7 @@ The landing page runs at 7 / 6 / 3.
 |---|---|
 | Sidebar | 264 px, ink-night, no border; items are full-width rounded rows |
 | Rail | 72 px with labels on hover/focus |
-| Top bar | 72 px: search field (wide, filled), "+" round button (signal-blue), avatar |
+| Top bar | 72 px: search field (wide, filled), "+" round button (`ink-lifted` fill, chalk icon; never blue, so each screen keeps one blue button), avatar |
 | Content | max 1200 px; page titles sit 48 px below the top bar |
 | Session | focus mode; no sidebar; slim 56 px bar |
 
@@ -393,8 +393,7 @@ Each concept gets a generated SVG mark, seeded by `glyphSeed`:
 
 - Title: the action ("Reteach Normalization").
 - Reason: one line of body in chalk-soft.
-- One primary button.
-- Optional single orange dot before the title when the step concerns "you" (an estimate).
+- One primary button with a verb label ("Reteach", "Start", "Resume"). The concept name lives in the title, never in the button.
 
 **Answer option:**
 
@@ -416,7 +415,7 @@ Each concept gets a generated SVG mark, seeded by `glyphSeed`:
 
 **Grounding label** (always next to a stamp): "From your sources", "Extra explanation", "Not backed by a source".
 
-**Ask SYNQ:** a floating chalk pill with ink text, bottom centre, 52 px, a sparkle-free icon; it opens a right panel (400 px, full screen below 768 px).
+**Ask SYNQ:** a floating chalk pill with ink text, bottom centre, 52 px, a sparkle-free icon; it opens a right panel (400 px, full screen below 768 px). In the session room it moves into the slim session bar as a quiet button and opens the same panel beside the work.
 
 **Demo scenario pill (prototype only):** bottom-right, 40 px, chalk-faint outline, collapsed by default, out of the Tab order, two-word label.
 
@@ -445,7 +444,7 @@ Under reduced motion, everything becomes an instant state change with the same t
 
 - Group by fill and space; let the ink steps do the work borders used to do.
 - Give every screen exactly one blue filled button.
-- Use orange only for "you", and keep it out of glyphs and buttons.
+- Use orange only for "you" (your estimate, you-are-here, the citation dot, the Gap found mark), and keep it out of glyphs and buttons.
 - Show estimates as big mono figures, always in the order Your → SYNQ → Gap.
 - Keep the tactile edge for pressables: buttons, stations, choice tiles, answer options.
 - Let status be a shaped mark first, and text on focus.

@@ -92,7 +92,7 @@ LearnHarness (AGPL-3.0) informs workflow ideas only. Its code and prompts are no
 - **Visual base: redesign.** The previous light "study desk" look is retired; treat it as evidence, not authority.
 - **Kept brand core** (binding):
   - **Blue** means action and structure.
-  - **Orange** means "you": your estimate, "you are here", and the citation dot. Orange is never a second call-to-action colour.
+  - **Orange** means "you": your estimate, "you are here", the citation dot, and the Gap found mark. Orange is never a second call-to-action colour.
   - The **citation stamp**: dashed outline, orange dot, mono locator.
   - **Mono numerals** for estimates, counts and locators.
   - Typefaces: **Plus Jakarta Sans** (UI and display) and **JetBrains Mono** (numbers and locators).

@@ -89,7 +89,7 @@ Each entry records what we saw, why it happened, and the rule that now prevents 
 - [ ] No header stack: at most a title row and pills above the content.
 - [ ] The tactile edge appears only on pressables.
 - [ ] No outlines on panels, no side-stripe accents, no decorative dots, no section-number eyebrows.
-- [ ] Orange appears only for "you" (estimate, you-are-here, citation dot).
+- [ ] Orange appears only for "you" (estimate, you-are-here, citation dot, Gap found mark), and the you-are-here ring is the largest orange element.
 - [ ] Every estimate shows Your → SYNQ → Gap, has "Based on", or says "Not enough evidence yet".
 - [ ] No UI string mentions demo, prototype, static, synthetic, mock, simulated, or "not live".
 - [ ] No UI string explains the layout.
