@@ -118,7 +118,6 @@ Each concept has exactly one status. Status is computed, never chosen by the stu
 | Status | Condition | Primary action offered |
 |---|---|---|
 | Not measured | no independent answer yet | Measure |
-| Locked | a prerequisite is neither Ready nor Building | Open prerequisite |
 | Gap found | Gap > +10 (overconfident) | Reteach |
 | Building | evidence exists, mastery < 0.8, Gap within ±10 | Practice |
 | Underconfident | Gap < −10 | Quick check |
@@ -126,6 +125,9 @@ Each concept has exactly one status. Status is computed, never chosen by the stu
 
 - The thresholds (0.8, ±10) are starting hypotheses from the Product Document.
 - "Underconfident" is a hypothesis state (Lee et al. found no effect for this group).
+- **Every stage is open.** Nothing on the Path is locked. Prerequisites define the recommended order, the Next step and the plan, but never block a stage.
+  - When a student opens a stage whose prerequisites are not Ready, one quiet line appears at the top of the stage: "Builds on {concept}" with a link.
+- **Ready stages are done.** On the Path they turn grey with a check (DESIGN.md), stay openable for review, and drop out of the Next step until evidence changes.
 
 ### 3.3 Per exam
 
@@ -212,6 +214,7 @@ Content is listed in **priority** order. Composition is free within the focal an
 | Home | What should I do today? | **Continue card**: one Next step with its reason | Start / Resume | Continue card; nearest exam (chip); courses row (glyph, name, readiness, biggest gap); unfinished session |
 | Your courses | Where are my courses? | Course list | New course | Search; filter pills (All · Exam soon · Ready); course rows |
 | Setup survey | How do I start? | The single question | Continue | One question per screen (§7.1); progress bar; Back |
+| Competence result | Where do I stand? | Overall calibration pair | See your roadmap | Your estimate → SYNQ estimate → Gap; concepts sorted by largest gap, each with its status |
 | Path | Where am I on the way to the exam? | Focus station + Next step card | Start the Next step | Course header (glyph, name, exam chip); section pills; units with stations; scope filter |
 | Concept sheet | Why is this concept here? | Calibration pair | Teach / Practice / Review (one, by status) | Status + reason; Your estimate → SYNQ estimate → Gap with "Based on"; key ideas learned (each linked to its session and citation); recent evidence; open misconceptions; prerequisites and what builds on it |
 | Calibration | How accurate is my gut feeling? | The largest gap | Reteach that concept | Exam estimate pair; concepts sorted by gap; gap trend across sessions; reflective prompt |
@@ -297,9 +300,13 @@ One question per screen, a progress bar at the top, and large choice tiles.
 2. "Add your sources." Drop zone. Processing continues in the background.
 3. "When is your exam?" Name and date, or "No exam yet".
 4. "Here's what we found." Units and concepts, editable: rename, merge, remove, reorder, set prerequisites.
-5. "If the exam were tomorrow, what would you score?" Your estimate for the exam. This step is required before step 6.
-6. "Let's see where you stand." Measure, about 10 minutes, at most 5 concepts. The student can choose "Later".
-7. **The Path reveals** with the first statuses. This is a transition, not a page load.
+5. "How confident are you with this material?" Your estimate, 0-100 on the dial. This step is required before step 6.
+6. "Quick quiz." Measure: a short quiz across the concepts, about 10 minutes, with confidence and optional "Your thinking" on each answer. No per-answer feedback. The student can choose "Later".
+7. **"Where you stand."** The competence result:
+   - the overall calibration pair (Your estimate → SYNQ estimate → Gap)
+   - every concept with its status, sorted by largest gap
+   - one primary button, "See your roadmap"
+8. **The Path reveals** with the first statuses. Stages the quiz already showed as Ready arrive grey. This is a transition, not a page load.
 
 ### 7.2 Daily loop (F2)
 
@@ -321,12 +328,17 @@ The course setup (§7.1) runs this flow once for the whole course. A Teach sessi
    - The student can respond: "Looks right", "I already know {concept}", or "Change goal".
    - The plan stays visible as a **plan strip** in the session bar (current concept, visited concepts, the goal).
    - When an answer shows understanding is different than planned, the plan adapts and the strip updates with one quiet line: "Added {concept} first".
-4. **Teach**, one concept at a time:
-   - **Predict:** a small question before any explanation, with "Your thinking".
-   - **Explain:** a short cited explanation, a visual or a worked example.
-   - **Check:** a question that uses the idea, with confidence. A wrong check opens Recovery (§7.5).
-   - The next concept does not start until the check is passed or Recovery is completed. Confusions are repaired before anything is built on them.
-   - Re-estimate at the end of each concept.
+4. **Teach**, one stage (concept) at a time, the **stage loop**:
+   1. **Predict.** One small question before any explanation, with "Your thinking".
+   2. **Explain.** The material, explained in short sections with **inline images**: figures and slides from the student's sources, diagrams and worked examples. Every section is cited.
+   3. **"I'm ready."** The student decides when they feel ready and presses "I'm ready". SYNQ asks "How confident are you now?" (0-100). This re-estimate starts the quiz.
+   4. **Quiz, iterative.** Checks with confidence:
+      - A wrong answer opens Recovery (§7.5), then an equivalent new question.
+      - The loop continues until the stage's competence is good: Ready, or Building with the gap within ±10.
+      - The student can also stop and return later.
+   5. **Flashcards.** A short card round for the stage's key ideas (Got it / Shaky / Forgot). The cards then join Review.
+   6. **Done.** When competence is good, the stage turns grey with a check on the Path.
+   - A stage only moves on after the quiz loop. Confusions are repaired before anything is built on them.
 5. **Record.** Key ideas from the session are added to their concepts, and evidence updates statuses. The session ends on its summary (§7.6).
 
 **Session kinds**
@@ -334,7 +346,7 @@ The course setup (§7.1) runs this flow once for the whole course. A Teach sessi
 | Kind | Sequence | Independent? |
 |---|---|---|
 | Measure | estimate per concept → probes (2-3 per concept, no per-item feedback) → reveal: Your estimate vs SYNQ estimate per concept | yes |
-| Teach | goal → (Measure probes if needed) → plan → Predict → Explain → Check → Recovery when wrong → re-estimate → Record | no |
+| Teach | goal → (Measure probes if needed) → plan → per stage: Predict → Explain with inline images → "I'm ready" + re-estimate → iterative quiz (Recovery when wrong) → flashcards → Record | no |
 | Practice | a separate session; **one problem at a time**; problems are varied and never name the concept. Flow: attempt (+ thinking) → Check → adaptive hint on a wrong attempt → **Conclude** reveals the worked solution → Next problem | no |
 | Review | cards due → flip → self-rating: Got it / Shaky / Forgot; Forgot three times offers Teach | no |
 | Exam check | estimate for the exam → sample of the scope, no help → result: Your estimate · SYNQ estimate · Check result | yes |

@@ -298,7 +298,8 @@ The landing page runs at 7 / 6 / 3.
 - **Units** stack vertically, each with a title row (unit name + "5 of 8 ready").
 - **Inside a unit**, stations sit on **one horizontal line**: a 3 px connector in `ink-selected`, solid between completed stations and dotted ahead. The labels sit centred under each tile, at most 2 lines.
 - **The focus station** is larger (152 vs 120 px), wears the orange you-are-here ring, and anchors the **Next step card** to its right: min 320 px wide, title + reason + one button whose label stays on one line.
-- **Out-of-scope stations** dim to 40% fill opacity. Their text stays readable.
+- **Done stations** (Ready) turn grey with a check (see Shapes, status marks). Grey is reserved for done, so attention goes to what is left.
+- **Out-of-scope stations** keep their colour; the connector into them is dotted.
 - **Below 768 px** the line turns vertical: tiles at 88 px on the left, labels to the right, the Next step card full-width under the focus station.
 
 ### Survey (signature)
@@ -366,12 +367,13 @@ Each concept gets a generated SVG mark, seeded by `glyphSeed`:
 
 | Status | Mark |
 |---|---|
-| Ready | filled circle with a check, green |
+| Ready (done) | the **whole station turns grey**: tile fill drops to `ink-night` with no edge, the glyph renders in `chalk-faint` only, the label stays `chalk-soft` (9.30:1); the corner mark is a filled `chalk-soft` circle with a check. It is still pressable for review, so the edge returns on hover and focus. |
 | Building | half-filled ring, blue |
 | Gap found | open triangle, `you-orange-text` |
 | Underconfident | ring with an up-arrow, blue-text |
-| Not measured | dashed ring, chalk-faint |
-| Locked | small lock, chalk-faint; the tile fill drops one step |
+| Not measured | dashed ring, chalk-faint; full-colour tile (every stage is open) |
+
+**Grey means done, and nothing else.** There is no locked state: every stage is open. Out-of-scope stations keep their colour and are marked by a dotted connector and a quiet "Not in {exam}" on focus; they are never greyed.
 
 ## Components
 
@@ -432,6 +434,18 @@ Each concept gets a generated SVG mark, seeded by `glyphSeed`:
 - **Trigger:** selecting text in a step shows a small floating toolbar with two pill buttons, "Ask" and "Cite".
 - **Panel:** "Ask" opens a right panel (400 px; full screen below 768 px) headed by the quoted text. The panel holds the thread and a composer. The lesson stays in place beside it.
 - **Reopening:** a quiet speech-bubble marker on the step reopens the thread.
+
+**Lesson stage** (Teach stage loop):
+
+- **Explain:** a reading column, max 68ch, in short sections. **Inline images** run full column width in a `tile`-radius frame on `ink-raised`, with the citation stamp directly under each image. Figures from the student's slides keep their own colours; diagrams use the glyph palette.
+- **"I'm ready":** the single primary button at the end of the explanation, sticky at the bottom of the reading column once the last section is in view. Pressing it opens the re-estimate dial ("How confident are you now?") in place, then the quiz begins on the same stage.
+- **Stage progress:** a slim bar under the session bar with four labelled steps: Predict · Learn · Quiz · Cards. The current step is blue, done steps are filled.
+
+**Competence result** ("Where you stand"):
+
+- The overall calibration pair at full width, at `figure` scale.
+- Below it, the concepts as compact rows (glyph, name, status mark, small gap figure), sorted by largest gap.
+- One primary button, "See your roadmap".
 
 **Practice problem:** one problem at a time on the stage, never more. "Conclude" is a secondary button that reveals the worked solution under the attempt. "Next problem" then becomes the primary.
 

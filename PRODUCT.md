@@ -42,10 +42,28 @@ Design basis: Lee et al., CHI 2025. A randomized trial found that calibration fe
 
 SYNQ follows the LearnHarness learning flow. It re-implements the ideas only; LearnHarness is AGPL-3.0, so its code and prompts are never reused.
 
+**The student's journey:**
+
+1. Upload the material.
+2. "How confident are you with this material?" (0-100).
+3. A quick quiz.
+4. "Where you stand": the competence result.
+5. The roadmap (Path) of stages, all open.
+6. In a stage:
+   - predict
+   - read the material explained with inline images
+   - press "I'm ready" and re-estimate
+   - iterative quiz with recovery
+   - flashcards
+7. When competence is good, the stage turns grey with a check.
+
+**The phases behind it:**
+
 1. **Measure.** Before teaching, probes find where understanding ends on each concept the goal depends on. Each probe collects the answer, a confidence rating and optional "thinking" in the student's own words.
-2. **Plan.** From that starting point, a dependency path to the goal. It is visible, the student can respond to it, and it adapts when understanding turns out different.
+2. **Plan.** From that starting point, a dependency path to the goal. It is visible, the student can respond to it, and it adapts when understanding turns out different. Prerequisites recommend an order but never lock a stage.
 3. **Teach.** One reasoning step at a time:
-   - The student predicts, gets a cited explanation, then checks.
+   - The student predicts, reads a cited explanation with inline images, and decides when they are ready.
+   - They then re-estimate and check in an iterative quiz.
    - Confusions are repaired before anything is built on them.
 4. **Practice.** Separate sessions:
    - One problem at a time, varied, never naming the concept, so the right idea must come to mind unprompted.
