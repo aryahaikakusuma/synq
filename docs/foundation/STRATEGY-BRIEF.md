@@ -62,7 +62,7 @@ There are also two source documents that disagree, and nobody has reconciled the
 
 **What no neighbour can claim:** Quizlet tells you what you remember. Brilliant teaches you by doing. NotebookLM answers from your sources. Only SYNQ shows the gap between how ready you *feel* and how ready your *answers* say you are, on your own course, before your exam.
 
-**Success for this prototype round:** in a 60-second click path, a juror understands four things without explanation:
+**Success for a first-time visitor:** within about a minute, without explanation, they understand four things:
 
 1. Normalization *feels* fine (85) but the evidence says 55.
 2. The path shows where that sits on the way to the exam.
@@ -85,7 +85,7 @@ There are also two source documents that disagree, and nobody has reconciled the
 | Sidebar | Quizlet-style groups; sessions list | Courses list | **Quizlet structure, IA v3 content** (§4.2) |
 | Language | Indonesian-first | English UI | **English UI** (already migrated); localizable later |
 | Citations, source states, a11y contract, keyboard, empty/error states | Detailed and good | Thinner | **Adopt the original's contracts verbatim** into the new DESIGN.md and IA.md |
-| Demo mastery mechanics (64%, +4/+5) | Demo-only | — | **Drop.** Scenario snapshots replace them. |
+| Fixed mastery mechanics (64%, +4/+5) | Placeholder rules | — | **Drop.** Statuses derive from evidence (IA §3). |
 
 ---
 
@@ -236,14 +236,14 @@ If these five are great, the product feels great. If they are generic, no amount
 | Exams per course | 0 ("No exam yet") | 2 (Midterm, Final) | 4 |
 | Concept name length | "1NF" | "Partial dependencies" | "Boundary value analysis for nested conditions" |
 
-Scenarios S1–S5 stay as the test matrix. Every signature moment is checked in S1 (empty / new) and S3 (rich).
+Every signature moment is checked on an empty course and on the reference workspace (IA §10).
 
 ---
 
 ## 8. Constraints and boundaries
 
 - **Untouched:** the calibration rules (estimate first; order Your → SYNQ → Gap; "Based on"; no cumulative scores), the copy rules in AGENTS.md, English UI, the `src/copy/en.js` contract, scenario fixtures and checks.
-- **Platform:** React/Vite web. Desktop 1280–1440 for the demo (projector-safe contrast in dark), usable at 375px.
+- **Platform:** React/Vite web. Desktop 1280–1440 (projector-safe contrast in dark), usable at 375px.
 - **Dependencies:** a motion library is likely needed for the signature moments. Ask before adding one (Motion for React is the candidate).
 - **Builders must not invent:** educational content, scoring rules, research claims, or unit names for real courses (generate them from fixtures).
 

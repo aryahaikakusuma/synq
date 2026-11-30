@@ -4,11 +4,10 @@ These rules extend the user-scope instructions for this repository. Where they c
 
 ## Branches
 
-- `main`: the original prototype code (Indonesian UI, session-first) plus the foundation documents. Start each build task on a short-lived branch from `main` (e.g. `build/path`) unless Heika names another branch.
+- `main`: the original app code (Indonesian UI, session-first) plus the foundation documents. Start each build task on a short-lived branch from `main` (e.g. `build/path`) unless Heika names another branch.
 - `archive/ia-v3-attempt` (local only): an abandoned attempt. Do not merge it. You may copy specific pieces from it, and only when the task asks:
   - the English copy module (`src/copy/en.js`)
   - the copy and disclaimer check scripts (`scripts/`)
-  - scenario fixtures
 
 ## Sources of truth
 
@@ -29,11 +28,21 @@ Each file wins for the thing it owns. Do not invent educational claims, source e
 - When Heika explicitly names several skills, load and use all of them.
 - The roles of design-taste-frontend and frontend-design on this project are in `TASTE.md` §6.
 
+## Build scope (current)
+
+- **Frontend first.** Build every surface and flow from `IA.md` as a static frontend:
+  - course content, items, explanations and key ideas come from static content files
+  - interactions and session progress run on local state
+- **Do not build these yet:** a backend, LLM calls, source processing, or the system architecture for generation. That architecture is designed after the frontend is approved.
+- **Keep generation-shaped boundaries.** Where a real product would generate (concept extraction, probes, explanations, practice problems, side-question replies), read from one content module through a small function per need, so a provider can replace it later without touching screens.
+- **Write it as the real product.** The UI and the product docs never describe SYNQ as a demo.
+
 ## Product copy
 
 - Write UI copy as if SYNQ works as designed.
 - Never put build status in the UI. Banned in interface text: demo, prototype, static, synthetic, mock, simulated, not live, "not connected yet", "prepared for this snapshot", "coming soon".
-- Build status goes in the README section "Prototype limits", in `docs/`, and in reports to Heika.
+- Build status goes in the README section "Build status", in `docs/`, and in reports to Heika.
+- No state switcher, scenario picker or debug control in the product UI. Development-only fixtures for screenshots must be excluded from the production build (IA §10).
 - The grounding labels "From your sources", "Extra explanation" and "Not backed by a source", and the citation states, are product features, not disclaimers.
 - No UI text that explains the UI. No em-dash or en-dash characters in UI copy.
 
@@ -49,5 +58,5 @@ Each file wins for the thing it owns. Do not invent educational claims, source e
 ## Before a commit
 
 - `npm run build` passes, and every check in `scripts/` passes (when present).
-- UI changes get screenshots at 1440 px and 375 px, in scenarios S1 and S3, in the dark theme (light when touched).
+- UI changes get screenshots at 1440 px and 375 px, on an empty course and on the reference workspace, in the dark theme (light when touched).
 - Ask Heika before pushing, opening a PR, adding a dependency, or touching anything outside this repository.

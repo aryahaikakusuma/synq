@@ -23,6 +23,11 @@ ui-language: English. Quoted strings and `code` strings in this file are final U
 | Tutor only inside sessions | Floating **Ask SYNQ** inside a course | Familiar entry (Quizlet "Ask"); each question still logs evidence |
 | "Not measured / Gap found…" labels under every node | Status as a **mark** on the station; text on focus and in the Concept sheet | Status labels everywhere were noise |
 | Prose in Indonesian | Prose in English | One language for docs, UI and proposal |
+| Sessions only start from the Path | A Teach session can also start from a **goal** ("What do you want to understand?"), then runs Measure → Plan → Teach for that goal | The LearnHarness flow |
+| Answers were right/wrong plus confidence | Every answer has an optional **Your thinking** field | Reasoning, not only correctness, shows where understanding ends |
+| Tutor was a separate panel | **Ask on the side**: select text in a step to open a side question tied to that step; **Cite** quotes it into your answer | Questions never derail the lesson |
+| Concepts held only evidence | Concepts also collect **key ideas** learned in sessions, with links to their sessions and citations | Knowledge carries forward between sessions |
+| Scenario switcher | Removed. States are reached through real flows on one reference workspace (§10) | SYNQ behaves as the working product |
 
 ---
 
@@ -56,8 +61,11 @@ User
     │                     level: remember|understand|apply, citation, createdBy: ai|user }
     ├── Evidence[]      append-only event log (§2.2)
     ├── Misconception[] { id, conceptId, description, fromEvidence[], status: open|closed }
+    ├── KeyIdea[]       { id, conceptId, text, premises[keyIdeaId], sessionId, citations[] }
+    ├── SideQuestion[]  { id, sessionId, stepId, quote?, messages[] }
     └── Session[]       { id, kind: measure|teach|practice|review|exam-check,
-                          conceptIds[], startedAt, endedAt?, steps[] }
+                          goal?, conceptIds[], plan?: { conceptIds[], current, visited[] },
+                          startedAt, endedAt?, steps[] }
 ```
 
 ### 2.1 Relations
@@ -72,6 +80,8 @@ User
 | Item → Concept | n : 1 | Every question and card tests exactly one concept |
 | Session → Evidence | 1 : n | Sessions produce evidence; evidence outlives the session |
 | Evidence → Concept | n : 1 | All concept states derive from evidence |
+| KeyIdea → Concept | n : 1 | What was taught, as short claims with the premises they rest on; shown in the Concept sheet and read by later sessions |
+| SideQuestion → Session step | n : 1 | Side questions stay attached to the step they were asked from |
 
 Cards are `Item` with `kind: card`. A "deck" is only a filter (cards of a concept, or cards due in a course).
 
@@ -81,7 +91,7 @@ Cards are `Item` with `kind: card`. A "deck" is only a filter (cards of a concep
 Evidence { id, courseId, conceptId, sessionId,
            activity: answer|read|example|summary|hint|card|estimate|skip|ask,
            itemId?, correct?, confidence?: sure|unsure|guess|dont-know,
-           estimate?, independent: bool, durationSec, timestamp }
+           thinking?, estimate?, independent: bool, durationSec, timestamp }
 ```
 
 - Evidence is append-only. The UI never edits or deletes it.
@@ -143,13 +153,16 @@ Only the left column appears in the UI.
 | **Exam** | a dated end point | goal, deadline, target |
 | **Scope** | the concepts an exam covers | syllabus, coverage |
 | **Measure / Teach / Practice / Review** | the four session kinds | learn new, study, drill |
-| **Exam check** | an independent simulated exam | mock exam, tryout |
+| **Exam check** | an independent run through the exam scope under exam conditions | mock exam, tryout |
 | **Your estimate / SYNQ estimate** | the two sides of calibration | self-assessment, AI prediction |
 | **Gap** | the difference between the two estimates | bias, error, miscalibration |
 | **Recovery** | the ladder of help after a wrong answer | remedial, help menu |
 | **Card** | a two-sided recall item | flashcard (landing page only) |
 | **History** | the list of past sessions | sessions (as a page name) |
-| **Ask SYNQ** | the course tutor entry | chat, assistant, AI |
+| **Ask SYNQ** | the course tutor entry, and side questions inside a session | chat, assistant, AI |
+| **Your thinking** | the optional reasoning field on an answer | notes, comment, explanation |
+| **Key idea** | a short claim learned in a session, linked to its source | proposition, fact, takeaway |
+| **Cite** | quote selected text into your answer or thinking | copy, reference |
 
 Copy rules (binding):
 
@@ -200,7 +213,7 @@ Content is listed in **priority** order. Composition is free within the focal an
 | Your courses | Where are my courses? | Course list | New course | Search; filter pills (All · Exam soon · Ready); course rows |
 | Setup survey | How do I start? | The single question | Continue | One question per screen (§7.1); progress bar; Back |
 | Path | Where am I on the way to the exam? | Focus station + Next step card | Start the Next step | Course header (glyph, name, exam chip); section pills; units with stations; scope filter |
-| Concept sheet | Why is this concept here? | Calibration pair | Teach / Practice / Review (one, by status) | Status + reason; Your estimate → SYNQ estimate → Gap with "Based on"; recent evidence; open misconceptions; citations; prerequisites and what builds on it |
+| Concept sheet | Why is this concept here? | Calibration pair | Teach / Practice / Review (one, by status) | Status + reason; Your estimate → SYNQ estimate → Gap with "Based on"; key ideas learned (each linked to its session and citation); recent evidence; open misconceptions; prerequisites and what builds on it |
 | Calibration | How accurate is my gut feeling? | The largest gap | Reteach that concept | Exam estimate pair; concepts sorted by gap; gap trend across sessions; reflective prompt |
 | Sources | What did I add, and can SYNQ read it? | Source list | Add source | Source rows with state; concepts extracted per source |
 | Source reader | What does the source say exactly? | The cited passage | Back to where I was | Passage with context; concepts citing this passage |
@@ -241,9 +254,9 @@ The concept name lives in the card title, never in the button, so button labels 
 |---|---|
 | Sidebar | Home · Your courses; group "Start here": New course; group "Your courses": course rows (glyph, name, one status line such as `Final in 6 days`); footer: Help · Settings · theme |
 | Top bar | Search ("Search your sources and concepts"); "+" (New course / Add source); profile |
-| Course header | Glyph, course name, exam chip (`Final · 6 days`); section pills: Path · Calibration · Sources · Cards · History |
+| Course header | Glyph, course name, exam chip (`Final · 6 days`), "Learn something" (quiet button: starts Teach from a goal); section pills: Path · Calibration · Sources · Cards · History |
 | Ask SYNQ | Floating pill, bottom centre, only inside a course; opens the tutor panel grounded in that course |
-| Session | Focus mode: sidebar, top bar and floating pill hidden; slim bar with course › session kind › concept, step progress, Ask SYNQ (quiet button, same panel), Exit. Asking during an independent session (Measure, Exam check) is not offered. |
+| Session | Focus mode: sidebar, top bar and floating pill hidden. Slim bar: course › session kind › concept, step progress, plan strip (Teach), Exit. Ask SYNQ becomes side questions: select text in any step → "Ask" opens a side panel tied to that step. Side questions are not offered during independent sessions (Measure, Exam check). |
 
 The sidebar never lists sessions. Unfinished sessions surface on Home and in History.
 
@@ -252,6 +265,7 @@ The sidebar never lists sessions. Unfinished sessions surface on Home and in His
 | From | Session kind | Content |
 |---|---|---|
 | Next step | per §5.2 | automatic |
+| Path → "Learn something" (course header) | Teach from a goal (§7.3) | "What do you want to understand?" → Measure → Plan → Teach |
 | Concept sheet → Teach / Practice / Review | per button | that concept (+ unready prerequisites, with confirmation) |
 | Path → select stations → Practice | Practice | selected concepts |
 | Cards → Start review | Review | due cards |
@@ -295,29 +309,57 @@ Home → Next step → Session room → Session summary → Path (updated)
 
 From opening the app to the first session step takes at most 2 clicks.
 
-### 7.3 Session kinds
+### 7.3 The learning flow (LearnHarness): Measure → Plan → Teach → Practice → Record
+
+The course setup (§7.1) runs this flow once for the whole course. A Teach session runs it for a single goal.
+
+**Teach from a goal**
+
+1. **Goal.** "What do you want to understand?" The student types a goal or picks a concept.
+2. **Measure.** Probes on each concept the goal depends on, in prerequisite order. Each probe takes an answer, a confidence rating and an optional "Your thinking". Probes stop early once the edge of understanding is clear.
+3. **Plan.** The session's plan appears as a highlighted segment of the Path, from the first unready concept to the goal:
+   - The student can respond: "Looks right", "I already know {concept}", or "Change goal".
+   - The plan stays visible as a **plan strip** in the session bar (current concept, visited concepts, the goal).
+   - When an answer shows understanding is different than planned, the plan adapts and the strip updates with one quiet line: "Added {concept} first".
+4. **Teach**, one concept at a time:
+   - **Predict:** a small question before any explanation, with "Your thinking".
+   - **Explain:** a short cited explanation, a visual or a worked example.
+   - **Check:** a question that uses the idea, with confidence. A wrong check opens Recovery (§7.5).
+   - The next concept does not start until the check is passed or Recovery is completed. Confusions are repaired before anything is built on them.
+   - Re-estimate at the end of each concept.
+5. **Record.** Key ideas from the session are added to their concepts, and evidence updates statuses. The session ends on its summary (§7.6).
+
+**Session kinds**
 
 | Kind | Sequence | Independent? |
 |---|---|---|
-| Measure | estimate per concept → 2-3 items per concept, no per-item feedback → reveal: Your estimate vs SYNQ estimate per concept | yes |
-| Teach | Orient → Predict → Check (with confidence) → on a wrong answer: Recovery → re-estimate | no |
-| Practice | varied items that never name the concept, three levels; confidence on every answer; Recovery on a wrong answer | no |
+| Measure | estimate per concept → probes (2-3 per concept, no per-item feedback) → reveal: Your estimate vs SYNQ estimate per concept | yes |
+| Teach | goal → (Measure probes if needed) → plan → Predict → Explain → Check → Recovery when wrong → re-estimate → Record | no |
+| Practice | a separate session; **one problem at a time**; problems are varied and never name the concept. Flow: attempt (+ thinking) → Check → adaptive hint on a wrong attempt → **Conclude** reveals the worked solution → Next problem | no |
 | Review | cards due → flip → self-rating: Got it / Shaky / Forgot; Forgot three times offers Teach | no |
 | Exam check | estimate for the exam → sample of the scope, no help → result: Your estimate · SYNQ estimate · Check result | yes |
 
-Opening copy for Measure: "A quick check of where you stand. You'll see how it went at the end."
+Copy:
+
+- Opening of Measure: "A quick check of where you stand. You'll see how it went at the end."
+- Practice: "Next problem".
 
 ### 7.4 One answer step
 
 ```
 Prompt (+ citation context)
   → Answer
+  → "Your thinking" (optional, multiline; type or dictate)
   → "How sure are you?"  Sure · Unsure · Guess · I don't know yet   (one tap, required)
   → correct: short confirmation + citation → Continue
   → wrong:   "Gap found" → Recovery
 ```
 
-Confidence is collected after the answer is chosen and before the result shows.
+- Confidence is collected after the answer is chosen and before the result shows.
+- "Your thinking" is stored with the evidence and read by later steps. It is never graded.
+- **Side questions:** in any non-independent step, selecting text shows two actions:
+  - **Ask** opens a side panel tied to that step. The lesson does not move, and the side thread stays reopenable from the step.
+  - **Cite** inserts the selected text as a quote chip into "Your thinking" or the answer field.
 
 ### 7.5 Recovery
 
@@ -385,19 +427,25 @@ Example reason: "Scanned PDFs aren't supported yet. Try a text-based PDF."
 
 ---
 
-## 10. Demo scenarios (prototype only)
+## 10. Reference workspace and states
 
-Five authored snapshots of the same story drive the prototype. A small demo pill switches between them. The pill stays out of the Tab order, is collapsed by default, and is labelled `S3 · Mid-semester`.
+SYNQ opens on one reference workspace: the student is mid-semester in **Database Systems**, with **Software Testing** and **Calculus** alongside.
 
-| ID | Scenario | What it shows |
-|---|---|---|
-| S1 | New course | Sources in, concepts found, nothing measured, estimate step |
-| S2 | After Measure | First gaps revealed |
-| S3 | Mid-semester (default) | Mixed statuses; Normalization 85 / 55 / +30 |
-| S4 | Exam in 3 days | Exam focus; Next step: Start exam check |
-| S5 | After exam | "How did you score?" prompt; archive |
+- Exam dates are relative to today, so the workspace is always "Final in 6 days".
+- Normalization shows Your estimate 85, SYNQ estimate 55, Gap +30, status Gap found.
 
-All scenario values are authored data in fixtures with a `demo` field, so real logic can replace them later without changing the shape.
+Every other state is reached through the product itself:
+
+| State | How the student gets there |
+|---|---|
+| Empty course | New course → setup survey |
+| First gaps revealed | Finish Measure in setup |
+| Gap found → recovery | Reteach Normalization from the Next step |
+| Exam close | Exam sheet → change the date to within 3 days |
+| After the exam | Exam sheet → set the date in the past |
+| Source failed | Add a scanned PDF |
+
+The product UI has no state switcher, scenario picker or debug control. Builders who need a state for a screenshot load it through a development-only fixture that never ships in the production build.
 
 ---
 

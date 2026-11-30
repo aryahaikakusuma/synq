@@ -10,7 +10,7 @@ reads-with: PRODUCT.md (why), IA.md (what), DESIGN.md (how it looks)
 
 DESIGN.md says what the tokens are. TASTE.md says what to do with them, and what went wrong when we did not.
 
-Read **§3 Failure log** before building any screen. Every entry happened in an earlier attempt (`archive/ia-v3-attempt`, and the original prototype on `main`).
+Read **§3 Failure log** before building any screen. Every entry happened in an earlier attempt (`archive/ia-v3-attempt`, and the original app on `main`).
 
 ---
 
@@ -39,7 +39,7 @@ Everything else gets out of the way.
 5. **Status is a shape before it is a word.** Marks carry status on the Path. Words appear on focus and in the Concept sheet.
 6. **Recompose; don't patch.** When a screen feels wrong, rebuild its composition. Stacking one more block on top is the failure mode.
 7. **Show it, don't explain it.** A caption explaining the layout means the layout failed.
-8. **The product is real inside the UI.** Build status, demo notes and disclaimers live in README and docs, never on screen.
+8. **The product is real inside the UI.** Build status lives in README and docs, never on screen. No state switchers or debug controls ship.
 9. **Motion only where meaning changes.** Signature moments move; everything else simply responds.
 10. **Familiar beats clever in the shell; distinct beats familiar at the Path and the reveal.** Spend boldness in those two places only.
 
@@ -54,15 +54,15 @@ Each entry records what we saw, why it happened, and the rule that now prevents 
 | F1 | **Six header layers** before the first concept: demo toolbar, breadcrumb, eyebrow "STATIC DEMO SOURCES", H1, description, tabs, section title, description, helper sentence. Content started ~590 px down. | IA "content order, top to bottom" was read as vertical stacking; every block got its own header | Header budget: course name + section pills in one row. No eyebrow, no description unless it adds a fact. |
 | F2 | **The Map was a grid of identical tactile cards** joined by snaking arrows (3NF pointing backwards). | Free-graph metaphor + an old card component reused; no layout logic | The Path: units of stations on one line; nothing points backwards (IA §5, DESIGN Layout). |
 | F3 | **Every node and card wore the 4 px tactile edge.** The page read as eight equal buttons. | The edge was the identity, so it went everywhere | Edge only on pressables (DESIGN Elevation). |
-| F4 | **The Map had no Next step** in S1; the screen had no action. | The required Next step was missed while rebuilding | Every screen names its primary action in the screen contract (IA §5.1). |
+| F4 | **The Map had no Next step** on a new course; the screen had no action. | The required Next step was missed while rebuilding | Every screen names its primary action in the screen contract (IA §5.1). |
 | F5 | **Next step shown twice**: a "NEXT IN THIS COURSE" band *and* a callout under the node, each with a blue "Resume session". | A new element was added without removing the old one | One primary button per screen. No duplicate intent. |
 | F6 | **The callout was squeezed** to node width: a 5-line reason and a 2-line button label. | Callout sized by its anchor, not its content | The Next step card is at least 320 px wide; button labels never wrap. |
 | F7 | **Status shown in four channels at once**: fill colour, border style (solid/double/dashed), icon and text label on every node. A rainbow with no hierarchy; the orange "you are here" was the smallest thing on screen. | Each status added its own treatment | Status = one shaped mark. Orange "you are here" is the strongest element on the Path. |
 | F8 | **Two maps on one page** (the old grid above the new graph). | Variants were rendered in the product page and the old version was not removed | Variants live on a dev-only route and are deleted before commit. |
 | F9 | **52 build-status disclaimers in UI copy**: "Synthetic study story · not live estimates", "This prototype uses prepared explanations only", "Statuses are prepared for this demo snapshot", "SYNQ · Demo. All displayed sources… are examples." | Honesty rules for *reporting to Heika* were applied to *UI copy* | Banned words in UI (IA §4). Build status goes to README "Prototype limits". A copy check should fail on them. |
 | F10 | **Explanatory helper text**: "Arrows lead from a prerequisite to the concept that builds on it", "Your understanding, connected", "Start with the foundations. Follow the connections…" | Text used to compensate for an unclear layout | No UI text that explains the UI. |
-| F11 | **The demo toolbar took ~150 px** of product space, with two sentences of explanation. | Treated as a feature, not a dev control | Collapsed pill, bottom-right, two-word label, out of the Tab order. |
-| F12 | **Default scenario S1** (everything "Not measured") made the first impression monochrome and empty. | Scenarios were ordered by time, and the first one became the default | Default scenario is S3 (Mid-semester). Design the rich state first, then the empty state. |
+| F11 | **The demo toolbar took ~150 px** of product space, with two sentences of explanation. | Treated as a feature, not a dev control | No state switcher in the product at all. States are reached through real flows; screenshots use development-only fixtures (IA §10). |
+| F12 | **Default scenario S1** (everything "Not measured") made the first impression monochrome and empty. | States were ordered by time, and the first one became the default | SYNQ opens on the reference workspace, mid-semester. Design the rich state first, then the empty course. |
 | F13 | **Side-tab accent bars** (a coloured border on one side of rounded boxes) in active nav and learning blocks (original `pages.css:306`, `learning.css:286-304`). | Old "orange bar = position" rule | Banned. Use a fill step, a leading mark, or the you-are-here ring. |
 | F14 | **Light clinical desk** (#F6F7FB + white cards + hairlines). It read as an admin dashboard. | Inherited from the first design system; never challenged | Dark-first ink world with tonal layering (DESIGN). |
 | F15 | **Section labels as implementation terms** ("Static demo sources", "Demo scenarios") reached the UI. | Internal names reused as visible labels | Name things by what the student controls and recognises (IA §4 terms only). |
@@ -96,9 +96,9 @@ Each entry records what we saw, why it happened, and the rule that now prevents 
 - [ ] No em-dash or en-dash characters in UI copy.
 - [ ] Button labels fit on one line at 1280 px and at 375 px.
 - [ ] Status is understandable without colour.
-- [ ] Checked in S1 (empty/new) and S3 (rich), at 1440 px and 375 px, in dark and light.
+- [ ] Checked on an empty course and on the reference workspace, at 1440 px and 375 px, in dark and light.
 - [ ] Reduced motion gives the same information instantly.
-- [ ] Variants, dev routes and debug UI are gone from the product page.
+- [ ] Variants, dev routes, state switchers and debug UI are gone from the product build.
 
 ---
 

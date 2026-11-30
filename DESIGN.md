@@ -417,7 +417,25 @@ Each concept gets a generated SVG mark, seeded by `glyphSeed`:
 
 **Ask SYNQ:** a floating chalk pill with ink text, bottom centre, 52 px, a sparkle-free icon; it opens a right panel (400 px, full screen below 768 px). In the session room it moves into the slim session bar as a quiet button and opens the same panel beside the work.
 
-**Demo scenario pill (prototype only):** bottom-right, 40 px, chalk-faint outline, collapsed by default, out of the Tab order, two-word label.
+**Your thinking field:** a multiline `field` under the answer with the label "Your thinking" and "(optional)" in chalk-faint. It is collapsed to one line until focused, has a dictation button inside the field, and shows quote chips (from Cite) as `stamp`-radius chips with the orange citation dot.
+
+**Plan strip** (Teach session bar): a compact horizontal run of small station dots for the session's plan.
+
+- **Visited:** filled blue.
+- **Current:** the orange you-are-here ring.
+- **Ahead:** dashed ring.
+- **Goal:** the last station, a flag glyph.
+- Hovering or focusing a dot names its concept. When the plan adapts, the new station slides in (`base` duration) and one quiet line appears under the bar for 4 seconds.
+
+**Side question panel:**
+
+- **Trigger:** selecting text in a step shows a small floating toolbar with two pill buttons, "Ask" and "Cite".
+- **Panel:** "Ask" opens a right panel (400 px; full screen below 768 px) headed by the quoted text. The panel holds the thread and a composer. The lesson stays in place beside it.
+- **Reopening:** a quiet speech-bubble marker on the step reopens the thread.
+
+**Practice problem:** one problem at a time on the stage, never more. "Conclude" is a secondary button that reveals the worked solution under the attempt. "Next problem" then becomes the primary.
+
+**Key ideas list** (Concept sheet): short claims in `body`, each followed by its citation stamp and a quiet link to the session it came from. There are no bullets or numbering; ideas are separated by 12 px of space.
 
 ### Motion
 
@@ -458,5 +476,5 @@ Under reduced motion, everything becomes an instant state change with the same t
 - Use uppercase tracked eyebrows above sections, decorative status dots, or section numbers.
 - Use em-dashes or en-dashes in UI copy.
 - Use gradients as surfaces, glass, glow, or sparkle icons for AI.
-- Put explanatory captions under layouts, or demo/prototype disclaimers in the UI.
+- Put explanatory captions under layouts, build-status notes, or state switchers in the UI.
 - Show two primary buttons with the same intent on one screen.

@@ -17,7 +17,7 @@ npm run dev
 - `TASTE.md`: feel, failure log, pre-flight checklist
 - `AGENTS.md`: rules for coding agents
 
-## Prototype limits
+## Build status
 
-- The code on `main` is still the original Indonesian, session-first prototype. The foundation documents describe the next build.
-- No backend, no real source processing, no AI generation, no computed estimates. Demo values are authored scenario data.
+- The code on `main` is still the original Indonesian, session-first app. The foundation documents describe the next build.
+- The frontend comes first, with static course content and local state. Source processing, generation and the backend are designed after the frontend is approved.

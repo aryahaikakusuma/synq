@@ -20,7 +20,7 @@ SYNQ makes the gap between **feeling ready** and **demonstrated understanding** 
 
 Success for a student is an accurate picture of their readiness, with study time spent on the concepts where feeling and evidence disagree most. Success is not more completed content.
 
-Success for the current prototype round is a clickable end-to-end story that a juror or teammate understands in about 60 seconds without explanation:
+Success for a first-time visitor: within about a minute, without explanation, they understand five things.
 
 1. Normalization *feels* ready at 85.
 2. The evidence says 55.
@@ -38,7 +38,31 @@ The mechanism, the calibration loop:
 
 Design basis: Lee et al., CHI 2025. A randomized trial found that calibration feedback raised learning gain, mediated by knowledge-seeking behaviour after quizzes. SYNQ cites this as a design basis, not as proof that SYNQ improves grades.
 
-LearnHarness (AGPL-3.0) informs workflow ideas only. Its code and prompts are not reused.
+### Learning flow: LearnHarness
+
+SYNQ follows the LearnHarness learning flow. It re-implements the ideas only; LearnHarness is AGPL-3.0, so its code and prompts are never reused.
+
+1. **Measure.** Before teaching, probes find where understanding ends on each concept the goal depends on. Each probe collects the answer, a confidence rating and optional "thinking" in the student's own words.
+2. **Plan.** From that starting point, a dependency path to the goal. It is visible, the student can respond to it, and it adapts when understanding turns out different.
+3. **Teach.** One reasoning step at a time:
+   - The student predicts, gets a cited explanation, then checks.
+   - Confusions are repaired before anything is built on them.
+4. **Practice.** Separate sessions:
+   - One problem at a time, varied, never naming the concept, so the right idea must come to mind unprompted.
+   - Hints adapt to the attempt, and concluding reveals the worked solution.
+5. **Record.** What was taught accumulates as key ideas per concept, linked to their sessions and sources, and carries forward into later sessions.
+
+Two companions run alongside the flow:
+
+- **Think out loud:** every answer has an optional thinking field.
+- **Ask on the side:** selecting text in a step opens a side question that never derails the lesson.
+
+What SYNQ adds on top of that flow:
+
+- a numeric calibration gap at every step (Your estimate vs SYNQ estimate)
+- recovery as the default after a wrong answer
+- the student's own course across a semester
+- a fixed end point, the exam date
 
 ## Operating Context
 
@@ -53,11 +77,13 @@ LearnHarness (AGPL-3.0) informs workflow ideas only. Its code and prompts are no
   - *Guided practice*: hints, sources and retries allowed.
   - *Independent checks*: Measure and Exam check, no help.
   - Only independent evidence moves the SYNQ estimate, so getting help never inflates readiness.
-- **Demo story.** The default scenario follows *Database Systems*, supported by *Software Testing* and *Calculus*:
-  - Final exam in 6 days.
+- **Reference workspace.** Every spec, screenshot and review uses the same student workspace: *Database Systems* (main), *Software Testing* and *Calculus*.
+  - The Database Systems final is in 6 days, counted from today.
   - Normalization: Your estimate 85, SYNQ estimate 55, Gap +30, status Gap found.
-  - All values are authored scenario data, not computed results.
-- **Presentation context.** A semifinal demo on a projector at 1280-1440 px wide, plus everyday use on student laptops. Phones must work at 375 px.
+- **Screens it must work on:**
+  - student laptops (1280-1440 px)
+  - projectors in bright rooms (presentations, classes)
+  - phones at 375 px
 
 ## Capabilities and Constraints
 
@@ -76,15 +102,9 @@ LearnHarness (AGPL-3.0) informs workflow ideas only. Its code and prompts are no
   - User-authored text is never translated or overwritten.
   - Indonesian localization is a later addition, not a rewrite.
 
-### Current implementation boundary
+### Stack
 
-- The repository's `main` branch holds the original Indonesian, session-first prototype (React 18, Vite 5, react-router 6, lucide-react, self-hosted Plus Jakarta Sans and JetBrains Mono).
-- The foundation documents in this branch describe the target. The first build rebuilds surfaces on top of that stack.
-- This round is static and clickable: five authored scenario snapshots (New course, After Measure, Mid-semester, Exam in 3 days, After exam) and local interactions only.
-- Deferred:
-  - backends, real source processing, AI generation
-  - scoring calculations, persistence migration, domain unit tests
-- Add no dependency without Heika's approval. A motion library (Motion for React) is the expected first request.
+React 18, Vite 5, react-router 6, lucide-react, self-hosted Plus Jakarta Sans and JetBrains Mono. Add no dependency without Heika's approval. A motion library (Motion for React) is the expected first request.
 
 ## Brand Commitments
 
@@ -109,7 +129,7 @@ LearnHarness (AGPL-3.0) informs workflow ideas only. Its code and prompts are no
 - `docs/reference/DESIGN-SYSTEM.md`: the original reference-grounded design system. Its accessibility, citation, source-state, lesson-loop and keyboard contracts remain valid. Its session-first IA and its "no mastery number" stance are superseded.
 - `docs/reference/quizlet.png`, `docs/reference/briliant.png`: visual references.
 - `../Synq_Product_Document_v3.docx` (outside the repo, team document): the problem, users, mechanism and research basis.
-- Demo educational content (sources, excerpts, questions, hints, cards) exists in `src/data/content.js` (Indonesian), plus an English translation on the local branch `archive/ia-v3-attempt` (`src/copy/en.js`). All of it is synthetic.
+- Course content for the reference workspace (sources, excerpts, questions, hints, cards) lives in `src/data/content.js` (Indonesian). An English version exists on the local branch `archive/ia-v3-attempt` (`src/copy/en.js`).
 - **Absent, and must not be fabricated:**
   - user research results or local calibration data
   - testimonials or usage numbers
@@ -138,4 +158,3 @@ LearnHarness (AGPL-3.0) informs workflow ideas only. Its code and prompts are no
   - Status is never colour-only: shape and text accompany it.
   - Numbers read in one logical order at every width.
   - Below 768 px the Path becomes a vertical line, never a pan-and-zoom graph.
-- **Demo controls:** hidden demo controls stay out of the Tab order and look visibly distinct from product navigation.
