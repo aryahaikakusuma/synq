@@ -50,7 +50,10 @@ Read with `AGENTS.md`, `PRODUCT.md`, `IA.md`, `DESIGN.md` and `TASTE.md`.
 - 0.1: Ported only `src/copy/en.js` and `scripts/check-copy.mjs` via `git show`, without merging the archive. Removed the state-picker copy, renamed obsolete namespaces, added the v4 terms, exam chip and verb-only Next step labels. The old screens are unchanged until task 0.5; they do not yet consume this module.
 - Checks for 0.1: `npm run build` passed (Vite 5.4.21, 1613 modules, 3.97s); `npm test` passed (13 tests, 0 failures); `node scripts/check-copy.mjs` passed (0 references across 23 source files). Node's built-in test runner covers the copy checker until Vitest is added in task 0.3.
 
+- 0.2: Added the reference workspace, IA-shaped content and eight generation boundaries. Heika approved continuing with missing content listed in `docs/PHASE-0.md`. Build passed (3.18s), 17 tests passed, copy check passed (14 references across 26 files).
+
 ## Gotchas
 
 - The harness opened the parent workspace, not the nested app repository. The first document reads failed and impeccable context inspected that parent. Located the six documents, read them in order, checked the nested repository was clean on `main`, and moved the session into `synq-study-app` before editing app files. Do not infer missing product context from the parent folder.
 - The archive copy included a state-picker namespace and obsolete assumptions that recovery or assisted practice could move the estimate. Removed the picker labels and corrected that recovery/independent-check wording during the port; do not reuse old status transitions as domain rules.
+- Direct PDF reading is unsupported by this model. The installed PyMuPDF extracted the authorized Product Document, but the first console print failed on Windows' default encoding. Re-ran Python with `-X utf8`; section 4.3 was then readable. No PDF dependency was added.

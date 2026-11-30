@@ -1,0 +1,81 @@
+# Phase 0 checkpoint record
+
+Branch: `build/0-foundation`. No push or merge is authorized.
+
+## Content provenance and gaps
+
+Content comes only from `src/data/content.js` and the explicitly permitted English copy port. No source passage or educational answer has been authored for this phase. The prior source bank is illustrative, not uploaded university material; this limitation belongs here, not in product copy.
+
+Heika approved proceeding with missing content recorded and reading `../Synq_Product_Document_v4.pdf` for section 4.3.
+
+- **Writing test cases from requirements (`c-write`)**: name and summary only. Needs source passages, probes, explanation, check, recovery, practice problems and key ideas.
+- **Finding extrema (`d-opt`)**: name and summary only. Existing stationary-point context mentions extrema, but there is no teaching sequence, item, recovery or worked extrema problem. No new content is inferred from that mention.
+- **Purpose of a test case (`c-purpose`)**: has a source passage and key idea, but no dedicated item, check, hints or practice problem in the original lesson structure.
+- Most covered concepts have only one existing item. A distinct similar item is unavailable for those concepts; `getRecovery().similar` returns null instead of repeating the same item as if it were new.
+- The existing questions often explicitly name the tested concept. They are preserved, not rewritten into a claim of unprompted transfer practice. Phase 5 needs approved varied, concept-unlabelled questions.
+- Side questions support existing per-item hints and explanations. Arbitrary questions return null; no fabricated answer or live generation is supplied.
+
+All four units have existing source content. The two name-only concepts remain listed. Screens must call the eight exported functions from `src/content/index.js` for generation needs; they must not import the catalog directly. Workspace initialization uses `createReferenceWorkspace(today)`.
+
+Reference exam offsets: Database Systems +6 days (specified); Calculus +9 and Software Testing +12 (reference scheduling choices, not academic facts). Reference history reuses the existing small question bank, so its answer count must never be labelled a count of distinct questions. Key ideas use source excerpts and reference Teach-session IDs.
+
+## Formula authority
+
+Product Document v4, section 4.3 (page 6):
+
+```text
+r = 2 ^ (-ageInDays / 14)
+d = remember: 1, understand: 1.5, apply: 2
+mastery = sum(d * r * correct) / sum(d * r)
+estimate = 100 * sum(conceptWeight * mastery) / sum(conceptWeight)
+conceptGap = yourEstimate - 100 * mastery
+postExamGap = yourExamEstimate - actualScore
+confidenceGap = mean(confidenceInPoints) - 100 * mean(correct)
+```
+
+Only independent answers count (IA v4). Concepts without usable answers are omitted, not scored as zero. Fewer than three independent answers never produces a displayed number. The named confidence choices have no numeric mapping in either document; do not invent one.
+
+## Document conflicts and handling
+
+1. IA §5.2 orders Next step rules; §7.7 says an exam within three days becomes the Next step regardless. Use the explicit first-match order of §5.2, so gaps and unmeasured concepts still win.
+2. IA §5.2 gives the label `Fix source`; Heika requires verb-only buttons. Use `Fix`, with the source name in the title.
+3. The external Product Document v4 specifies Next.js and server-side arithmetic. This phase explicitly requires the current React/Vite frontend and pure local domain functions. Implement the requested frontend boundary, not that future deployment architecture.
+4. IA §3.3 abbreviates the exam estimate as a weighted sum. Product Document §4.3 explicitly divides by the sum of weights. Use the normalized formula.
+5. IA §7.7 archives after the exam date; §9 says a scoreless exam archives after seven days. Phase 0 selects the nearest upcoming exam and does not implement the later archive/prompt workflow.
+6. The TASTE screen checklist requires a primary button; Phase 0 explicitly requires only a screen-name heading. Heading-only routes intentionally have no button.
+
+## Verification output
+
+Outputs below are actual run excerpts. Font asset listings and per-test durations are omitted.
+
+### 0.1
+
+```text
+npm run build
+vite v5.4.21 building for production...
+✓ 1613 modules transformed.
+✓ built in 3.97s
+
+npm test
+ℹ tests 13
+ℹ pass 13
+ℹ fail 0
+
+node scripts/check-copy.mjs
+Copy checks passed: 0 references across 23 source files; plural, interpolation and accessibility labels verified.
+```
+
+### 0.2
+
+```text
+npm run build
+✓ built in 3.18s
+
+npm test
+ℹ tests 17
+ℹ pass 17
+ℹ fail 0
+
+node scripts/check-copy.mjs
+Copy checks passed: 14 references across 26 source files; plural, interpolation and accessibility labels verified.
+```
