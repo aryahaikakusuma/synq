@@ -1,0 +1,115 @@
+---
+name: SYNQ Taste
+version: 1.0.0
+date: 2026-11-30
+purpose: What "good" feels like for SYNQ, and every UI failure we already shipped once, so no agent ships it twice.
+reads-with: PRODUCT.md (why), IA.md (what), DESIGN.md (how it looks)
+---
+
+# SYNQ Taste
+
+DESIGN.md says what the tokens are. TASTE.md says what to do with them, and what went wrong when we did not.
+
+Read **§3 Failure log** before building any screen. Every entry happened in an earlier attempt (`archive/ia-v3-attempt`, and the original prototype on `main`).
+
+---
+
+## 1. The feel in one paragraph
+
+SYNQ should feel like **a calm night of studying with a friend who is honest with you**.
+
+- The shell is familiar and quiet, like a library you already know (Quizlet).
+- The course is a road you can see yourself on (Brilliant).
+- One moment per session is allowed to be dramatic: when your estimate and your evidence meet, and the gap between them is drawn.
+
+Everything else gets out of the way.
+
+**Three words:** warm · confident · honest.
+
+**It is not:** a dashboard, a game, a test paper, a chat app, or an "AI product".
+
+---
+
+## 2. Taste principles
+
+1. **One focal element, one primary action.** Before building a screen, name both in one line. If you cannot, the screen is not designed yet.
+2. **Fill groups, lines separate only when they must.** Tonal steps do the grouping. A border is a last resort (inputs, the citation stamp).
+3. **Press means edge; information means flat.** The 4 px tactile edge is a promise that something can be pressed. Never break that promise.
+4. **Big numbers, small words.** Estimates are the loudest type on the screen. Labels around them are short and quiet.
+5. **Status is a shape before it is a word.** Marks carry status on the Path. Words appear on focus and in the Concept sheet.
+6. **Recompose; don't patch.** When a screen feels wrong, rebuild its composition. Stacking one more block on top is the failure mode.
+7. **Show it, don't explain it.** A caption explaining the layout means the layout failed.
+8. **The product is real inside the UI.** Build status, demo notes and disclaimers live in README and docs, never on screen.
+9. **Motion only where meaning changes.** Signature moments move; everything else simply responds.
+10. **Familiar beats clever in the shell; distinct beats familiar at the Path and the reveal.** Spend boldness in those two places only.
+
+---
+
+## 3. Failure log (recorded UI mismatches)
+
+Each entry records what we saw, why it happened, and the rule that now prevents it.
+
+| # | What we shipped | Why it happened | Rule now |
+|---|---|---|---|
+| F1 | **Six header layers** before the first concept: demo toolbar, breadcrumb, eyebrow "STATIC DEMO SOURCES", H1, description, tabs, section title, description, helper sentence. Content started ~590 px down. | IA "content order, top to bottom" was read as vertical stacking; every block got its own header | Header budget: course name + section pills in one row. No eyebrow, no description unless it adds a fact. |
+| F2 | **The Map was a grid of identical tactile cards** joined by snaking arrows (3NF pointing backwards). | Free-graph metaphor + an old card component reused; no layout logic | The Path: units of stations on one line; nothing points backwards (IA §5, DESIGN Layout). |
+| F3 | **Every node and card wore the 4 px tactile edge.** The page read as eight equal buttons. | The edge was the identity, so it went everywhere | Edge only on pressables (DESIGN Elevation). |
+| F4 | **The Map had no Next step** in S1; the screen had no action. | The required Next step was missed while rebuilding | Every screen names its primary action in the screen contract (IA §5.1). |
+| F5 | **Next step shown twice**: a "NEXT IN THIS COURSE" band *and* a callout under the node, each with a blue "Resume session". | A new element was added without removing the old one | One primary button per screen. No duplicate intent. |
+| F6 | **The callout was squeezed** to node width: a 5-line reason and a 2-line button label. | Callout sized by its anchor, not its content | The Next step card is at least 320 px wide; button labels never wrap. |
+| F7 | **Status shown in four channels at once**: fill colour, border style (solid/double/dashed), icon and text label on every node. A rainbow with no hierarchy; the orange "you are here" was the smallest thing on screen. | Each status added its own treatment | Status = one shaped mark. Orange "you are here" is the strongest element on the Path. |
+| F8 | **Two maps on one page** (the old grid above the new graph). | Variants were rendered in the product page and the old version was not removed | Variants live on a dev-only route and are deleted before commit. |
+| F9 | **52 build-status disclaimers in UI copy**: "Synthetic study story · not live estimates", "This prototype uses prepared explanations only", "Statuses are prepared for this demo snapshot", "SYNQ · Demo. All displayed sources… are examples." | Honesty rules for *reporting to Heika* were applied to *UI copy* | Banned words in UI (IA §4). Build status goes to README "Prototype limits". A copy check should fail on them. |
+| F10 | **Explanatory helper text**: "Arrows lead from a prerequisite to the concept that builds on it", "Your understanding, connected", "Start with the foundations. Follow the connections…" | Text used to compensate for an unclear layout | No UI text that explains the UI. |
+| F11 | **The demo toolbar took ~150 px** of product space, with two sentences of explanation. | Treated as a feature, not a dev control | Collapsed pill, bottom-right, two-word label, out of the Tab order. |
+| F12 | **Default scenario S1** (everything "Not measured") made the first impression monochrome and empty. | Scenarios were ordered by time, and the first one became the default | Default scenario is S3 (Mid-semester). Design the rich state first, then the empty state. |
+| F13 | **Side-tab accent bars** (a coloured border on one side of rounded boxes) in active nav and learning blocks (original `pages.css:306`, `learning.css:286-304`). | Old "orange bar = position" rule | Banned. Use a fill step, a leading mark, or the you-are-here ring. |
+| F14 | **Light clinical desk** (#F6F7FB + white cards + hairlines). It read as an admin dashboard. | Inherited from the first design system; never challenged | Dark-first ink world with tonal layering (DESIGN). |
+| F15 | **Section labels as implementation terms** ("Static demo sources", "Demo scenarios") reached the UI. | Internal names reused as visible labels | Name things by what the student controls and recognises (IA §4 terms only). |
+| F16 | **Agents defaulted to the safest rendition**: "refine, don't redesign", "existing tokens only", "ask before new values", ponytail-minimal edits on UI. | Guardrails without a direction; three layers all saying "change little" | Direction first (this file + DESIGN Overview). "Smallest change" limits scope, never ambition. |
+
+---
+
+## 4. Anti-references
+
+| Looks like | Why it is wrong for SYNQ |
+|---|---|
+| Admin dashboard: KPI tiles, data tables as home, sidebar full of metrics | SYNQ is a study partner, not monitoring |
+| Gamified streak app: XP, flames, leaderboards, confetti, hearts | Pressure is exactly what makes students avoid self-testing |
+| Exam portal: red X marks, "7/10", percentage grades | A gap is information, not a verdict |
+| Generic AI SaaS: purple gradients, glass, glow, sparkle icons, "Powered by AI" | Hides the product's real mechanism behind a costume |
+| Chat-first app: a big empty prompt box as the home screen | The Next step is the home; Ask SYNQ is secondary |
+
+---
+
+## 5. Pre-flight checklist (run before every screen commit)
+
+- [ ] I can name this screen's **one focal element** and **one primary action** in one line.
+- [ ] Exactly one blue-filled button is visible, and no two actions share an intent.
+- [ ] No header stack: at most a title row and pills above the content.
+- [ ] The tactile edge appears only on pressables.
+- [ ] No outlines on panels, no side-stripe accents, no decorative dots, no section-number eyebrows.
+- [ ] Orange appears only for "you" (estimate, you-are-here, citation dot).
+- [ ] Every estimate shows Your → SYNQ → Gap, has "Based on", or says "Not enough evidence yet".
+- [ ] No UI string mentions demo, prototype, static, synthetic, mock, simulated, or "not live".
+- [ ] No UI string explains the layout.
+- [ ] No em-dash or en-dash characters in UI copy.
+- [ ] Button labels fit on one line at 1280 px and at 375 px.
+- [ ] Status is understandable without colour.
+- [ ] Checked in S1 (empty/new) and S3 (rich), at 1440 px and 375 px, in dark and light.
+- [ ] Reduced motion gives the same information instantly.
+- [ ] Variants, dev routes and debug UI are gone from the product page.
+
+---
+
+## 6. How agents should use their skills here
+
+- **impeccable** owns the build:
+  - `shape` before a new screen
+  - `new-work` for signature surfaces
+  - `critique` after each core screen
+  - `polish` last
+  - `document` (refresh) after the first full build to turn DESIGN.md from seed into record
+- **design-taste-frontend** is an independent audit of the landing page and the signature moments: em-dash, eyebrow, duplicate CTA, wrap and anti-tell checks. It never rewrites tokens.
+- **frontend-design** is the "remove one accessory" self-critique on the Path and the calibration reveal: one bold idea, everything else quiet.
+- When a design choice has two or three good answers, show variants and let Heika pick. Never pick silently, and never ship the variants.

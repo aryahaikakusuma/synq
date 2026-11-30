@@ -1,467 +1,411 @@
 ---
 name: SYNQ Information Architecture
-version: 3.0.1-draft
-status: draft untuk diskusi tim — belum normatif
-supersedes: DESIGN.md Bagian B (v2.1.0)
-keeps: DESIGN.md Bagian A (desain visual) tetap berlaku
-ui-language: English (en). Semua teks yang tampil di UI, rute, dan nama field ditulis dalam bahasa Inggris. Prosa dokumen ini tetap bahasa Indonesia.
-basis:
-  - Synq_Product_Document_v3.docx (24 Nov 2026)
-  - Synq_Semifinal_Proposal.docx
-  - synq-study-app (implementasi referensi, rute dan data)
+version: 4.0.0
+date: 2026-11-30
+status: normative foundation (supersedes IA v3.0.1-draft and DESIGN.md v2 Part B)
+owns: objects, relations, derived states, terminology, routes, navigation, flows, session anatomy, display rules, UI copy rules
+does-not-own: colours, sizes, radii, motion values (DESIGN.md), taste and anti-patterns (TASTE.md)
+ui-language: English. Quoted strings and `code` strings in this file are final UI copy.
 ---
 
-# SYNQ — Information Architecture v3
+# SYNQ Information Architecture v4
 
-Dokumen ini menggantikan Bagian B di DESIGN.md. Bagian A (warna, tipografi, komponen) tetap berlaku. Aturan pemisahan blok tetap sama: dokumen ini tidak memuat nilai hex, px, radius, atau durasi. Bila sebuah keputusan di sini butuh komponen baru, kebutuhannya dicatat di §12 dan nilai visualnya ditulis di Bagian A.
+## 0. What changed from v3
 
-**Bahasa UI adalah Inggris.** Semua label, status, tombol, contoh copy, dan rute di dokumen ini ditulis persis seperti yang akan tampil di layar. Teks dalam tanda kutip atau `code` adalah copy final, bukan terjemahan.
-
----
-
-## 0. Mengapa IA lama diganti
-
-Implementasi referensi dibangun di atas pertanyaan "bagaimana belajar satu topik dengan AI". Product Document v3 menjawab pertanyaan lain: **"is this student actually ready for this exam?"** IA lama tidak bisa menjawab pertanyaan itu karena lima ketidakcocokan berikut.
-
-| # | Product Document v3 | Implementasi referensi | Akibat |
-|---|---|---|---|
-| 1 | Kalibrasi adalah produknya. Mastery, prediksi, dan celah kalibrasi (MC) per konsep wajib ditampilkan | `Help.jsx` menyatakan tidak ada angka penguasaan; rating kartu hanya keyakinan pribadi | Fitur pembeda utama tidak ada di UI |
-| 2 | Titik akhir tetap: tanggal ujian | Tidak ada entitas mata kuliah atau ujian | Tidak ada "ready for what" |
-| 3 | Alur Measure → Plan → Teach → Practice → Record | Dua wizard terpisah: belajar dan latihan | Measure dan Record hilang; Plan hanya daftar teks |
-| 4 | Setelah jawaban salah, jalur default adalah pemulihan (hint → kutipan → contoh/ringkasan) | Feedback benar/salah lalu lanjut | Mekanisme yang terbukti di Lee et al. (CHI 2025) tidak terjadi |
-| 5 | Konsep adalah unit yang dilacak sepanjang semester | Sesi adalah objek utama | Bukti tersebar per sesi, tidak menumpuk per konsep |
-
-Keputusan: **Product Document v3 menang.** IA disusun ulang di sekitar course, concept, dan evidence. Sesi turun menjadi kejadian.
+| v3 | v4 | Why |
+|---|---|---|
+| Map: a free prerequisite graph | **Path**: units of concept stations on a connected line (Brilliant roadmap) | Concept chains are mostly linear; a free graph read as random boxes |
+| No grouping of concepts | **Unit** object (chapter-sized groups) | Real courses have 15-40 concepts; one line breaks after ~8 |
+| Exams tab | **Exam chip** in the course header, plus an exam sheet | The end point is always visible; one fewer tab |
+| Underlined course tabs | **Section pills** (Quizlet library pattern) | Lighter, familiar, scales to small widths |
+| New course wizard | **Setup survey**: one question per screen (Brilliant onboarding) | Lowers effort; makes "Your estimate" a moment, not a form field |
+| No course library | **Your courses** page (Quizlet "Your library") | Home for course search and "New course" |
+| Tutor only inside sessions | Floating **Ask SYNQ** inside a course | Familiar entry (Quizlet "Ask"); each question still logs evidence |
+| "Not measured / Gap found…" labels under every node | Status as a **mark** on the station; text on focus and in the Concept sheet | Status labels everywhere were noise |
+| Prose in Indonesian | Prose in English | One language for docs, UI and proposal |
 
 ---
 
-## 1. Prinsip IA
+## 1. IA principles
 
-1. **Course adalah rumah, concept adalah unit, session adalah kejadian.** Pengguna memiliki course. Yang diukur dan berubah adalah concept. Session hanya cara mengerjakan beberapa concept dalam satu waktu, dan hasilnya selalu mengalir kembali ke concept.
-2. **Setiap layar menjawab "how ready am I, and what's next".** Kalau sebuah layar tidak membantu menjawab salah satunya, layar itu kandidat untuk dihapus atau digabung.
-3. **Your estimate dulu, SYNQ estimate kemudian.** Sistem tidak pernah menampilkan prediksinya sebelum pengguna memberi perkiraan sendiri untuk hal yang sama. Kalau urutannya terbalik, perkiraan pengguna ter-anchor dan celahnya tidak terukur.
-4. **Angka selalu datang dengan alasan.** Setiap prediksi dan mastery ditampilkan bersama bukti pembentuknya (jumlah jawaban, tingkat kesulitan, waktu, kapan terakhir). Tidak ada angka telanjang.
-5. **Salah membuka jalan, bukan menutup langkah.** Jawaban salah selalu masuk ke recovery path. "Skip" tetap tersedia, tetapi sebagai aksi sekunder.
-6. **Semua yang dihasilkan AI menunjuk ke sumber.** Penjelasan, soal, kartu, dan contoh selalu membawa citation stamp atau label "Not backed by a source".
-7. **Taruhan rendah.** Tidak ada skor kumulatif, leaderboard, streak, atau hukuman. Bahasa kesalahan adalah "Gap found", bukan "Wrong" atau "3/10".
+1. **Course is home, Concept is the unit, Session is an event.** Everything a session produces flows back into concepts.
+2. **Every screen answers "How ready am I, and what's next?"** If a screen answers neither, merge it or cut it.
+3. **Your estimate first.** SYNQ never shows its estimate for a target before the student has given theirs.
+4. **Numbers come with reasons.** Every estimate carries a "Based on" line. With too little evidence, show "Not enough evidence yet", never 0.
+5. **A wrong answer opens a path.** Recovery is the default; "Skip" exists but is secondary.
+6. **Everything generated points to a source.** A citation stamp, or "Not backed by a source".
+7. **Low stakes.** No cumulative scores, streaks, XP, leaderboards or penalties.
+8. **One focal element and one primary action per screen.** The order of content in §5 is a priority order, not a vertical stacking instruction.
 
 ---
 
-## 2. Model objek
+## 2. Object model
 
 ```
 User
-└── Course { id, name, code?, color?, createdAt }
+└── Course { id, name, glyphSeed, createdAt }
     ├── Source[]        { id, title, type: pdf|slides|notes|video|link,
-    │                     status: processing|ready|failed, sections[]: { loc, heading, text } }
-    ├── Concept[]       { id, name, summary, requires[conceptId], citations[source+loc],
-    │                     weight, lockedByUser: bool }
-    ├── Exam[]          { id, name (Midterm/Final/Quiz), date, scope[conceptId],
+    │                     status: processing|ready|partial|failed|unsupported,
+    │                     sections[]: { loc, heading, text } }
+    ├── Unit[]          { id, name, order, sourceRef? }
+    ├── Concept[]       { id, unitId, name, summary, requires[conceptId],
+    │                     citations[{sourceId, loc}], weight, glyphSeed }
+    ├── Exam[]          { id, name, date, scope[conceptId],
     │                     initialEstimate?, finalEstimate?, actualScore? }
     ├── Item[]          { id, conceptId, kind: mcq|short-answer|order|explain-back|card,
     │                     level: remember|understand|apply, citation, createdBy: ai|user }
-    ├── Evidence[]      (event log, append-only — lihat §2.2)
+    ├── Evidence[]      append-only event log (§2.2)
     ├── Misconception[] { id, conceptId, description, fromEvidence[], status: open|closed }
     └── Session[]       { id, kind: measure|teach|practice|review|exam-check,
-                          concepts[conceptId], startedAt, endedAt?, steps[] }
+                          conceptIds[], startedAt, endedAt?, steps[] }
 ```
 
-### 2.1 Relasi kunci
+### 2.1 Relations
 
-| Relasi | Kardinalitas | Arti |
+| Relation | Cardinality | Meaning |
 |---|---|---|
-| Course → Source | 1 : n | source selalu milik satu course; tidak ada library global |
-| Source → Concept | n : n via citation | satu concept boleh dikutip dari beberapa source |
-| Concept → Concept | graf berarah (`requires`) | dasar Map |
-| Exam → Concept | n : n via scope | Midterm dan Final bisa mencakup himpunan berbeda |
-| Item → Concept | n : 1 | setiap soal dan kartu menguji tepat satu concept |
-| Session → Evidence | 1 : n | session menghasilkan evidence; evidence hidup terus setelah session selesai |
-| Evidence → Concept | n : 1 | semua status concept diturunkan dari sini |
+| Course → Source | 1 : n | Sources belong to one course. No global library. |
+| Course → Unit → Concept | 1 : n : n | Units order the Path; concepts belong to exactly one unit |
+| Concept → Concept | directed (`requires`) | Prerequisites; may cross units |
+| Source → Concept | n : n via citations | A concept can cite several sources |
+| Exam → Concept | n : n via scope | Midterm and Final can cover different sets |
+| Item → Concept | n : 1 | Every question and card tests exactly one concept |
+| Session → Evidence | 1 : n | Sessions produce evidence; evidence outlives the session |
+| Evidence → Concept | n : 1 | All concept states derive from evidence |
 
-Perubahan dari v2: `DECKS` hilang sebagai objek. Kartu adalah `Item` berjenis `card` yang menempel ke concept. "Deck" hanya tampilan filter: cards dari concept X, atau cards yang due di course Y.
+Cards are `Item` with `kind: card`. A "deck" is only a filter (cards of a concept, or cards due in a course).
 
-### 2.2 Evidence (event log)
+### 2.2 Evidence
 
 ```
-Evidence { id, userId, courseId, conceptId, sessionId,
-           activity: answer|read|example|summary|hint|card|estimate|skip,
-           itemId?, correct?, confidence?, estimate?, durationSec, timestamp }
+Evidence { id, courseId, conceptId, sessionId,
+           activity: answer|read|example|summary|hint|card|estimate|skip|ask,
+           itemId?, correct?, confidence?: sure|unsure|guess|dont-know,
+           estimate?, independent: bool, durationSec, timestamp }
 ```
 
-Evidence tidak pernah diubah atau dihapus oleh UI biasa. Semua angka di §3 adalah turunan. Ini sesuai 4.4 di Product Document dan memungkinkan metrik penelitian (MC, learning gain, transisi knowledge-seeking) direproduksi.
+- Evidence is append-only. The UI never edits or deletes it.
+- `independent` is `true` only for Measure and Exam check answers. Only independent evidence feeds the SYNQ estimate.
 
 ---
 
-## 3. Status yang diturunkan
+## 3. Derived states
 
-### 3.1 Angka per concept
+### 3.1 Per concept
 
-| Label UI | Definisi | Tampil di |
+| UI label | Definition | Shown in |
 |---|---|---|
-| Mastery | `mastery_c` (§4.3 Product Document), 0–100% | concept detail, Map (sebagai status), Calibration |
-| Your estimate | perkiraan terakhir pengguna untuk concept itu | Calibration, concept detail |
-| SYNQ estimate | prediksi sistem untuk concept/exam | Calibration, concept detail, setelah Your estimate diisi |
-| Gap | `your estimate − SYNQ estimate` (MC), dalam poin | Calibration, Map, Home |
-| Confidence gap | rata-rata confidence − rata-rata correct | concept detail, session summary |
+| Mastery | weighted correctness of independent answers, 0-100% (Product Doc §4.3) | Concept sheet only |
+| Your estimate | the student's latest estimate for this concept | Concept sheet, Calibration |
+| SYNQ estimate | system prediction from independent evidence | Concept sheet, Calibration, only after Your estimate |
+| Gap | Your estimate − SYNQ estimate, in points | Path (focus station), Concept sheet, Calibration, Home |
+| Confidence gap | average confidence − average correctness | Concept sheet, Session summary |
 
-### 3.2 Status concept (yang dilihat di Map)
+### 3.2 Concept status
 
-Satu concept berada di tepat satu status. Status dihitung, tidak dipilih pengguna.
+Each concept has exactly one status. Status is computed, never chosen by the student.
 
-| Status (label UI) | Syarat | Aksi utama yang ditawarkan |
+| Status | Condition | Primary action offered |
 |---|---|---|
-| Not measured | belum ada evidence `answer` | Measure |
-| Locked | ada prasyarat yang belum Ready atau Building | Open prerequisite |
-| Gap found | gap > +10 poin (overconfident) | Reteach |
-| Building | ada evidence, mastery < 0.8, gap dalam ±10 | Practice |
-| Underconfident | gap < −10 poin | Quick check |
-| Ready | mastery ≥ 0.8 dan \|gap\| ≤ 10 | Review later |
+| Not measured | no independent answer yet | Measure |
+| Locked | a prerequisite is neither Ready nor Building | Open prerequisite |
+| Gap found | Gap > +10 (overconfident) | Reteach |
+| Building | evidence exists, mastery < 0.8, Gap within ±10 | Practice |
+| Underconfident | Gap < −10 | Quick check |
+| Ready | mastery ≥ 0.8 and \|Gap\| ≤ 10 | Review later |
 
-Ambang (0.8, ±10) adalah nilai awal dari Product Document dan disetel setelah trial. Status "Underconfident" ditandai sebagai hipotesis di catatan internal, karena Lee et al. tidak menemukan efek untuk kelompok ini.
+- The thresholds (0.8, ±10) are starting hypotheses from the Product Document.
+- "Underconfident" is a hypothesis state (Lee et al. found no effect for this group).
 
-### 3.3 Status exam
+### 3.3 Per exam
 
-| Label UI | Definisi |
+| UI label | Definition |
 |---|---|
-| Readiness | jumlah concept Ready dalam scope / total concept dalam scope |
-| SYNQ estimate | `predicted = Σ weight_c · mastery_c` atas scope |
-| Your estimate | perkiraan terakhir pengguna untuk exam itu |
-| Days left | hari menuju tanggal exam |
+| Readiness | Ready concepts in scope / concepts in scope, shown as "5 of 12 ready" |
+| SYNQ estimate | Σ weight × mastery over the scope |
+| Your estimate | the student's latest estimate for the exam |
+| Days left | days until the exam date |
 
 ---
 
-## 4. Istilah baku (UI copy)
+## 4. Terminology (closed list)
 
-Masalah empat nama di v2 diselesaikan dengan satu daftar tertutup. Istilah di kolom kiri adalah satu-satunya yang boleh muncul di UI.
+Only the left column appears in the UI.
 
-| Term | Untuk | Jangan dipakai |
+| Term | Means | Never use |
 |---|---|---|
-| **Course** | wadah utama | class, topic, project, notebook, subject |
-| **Source** | file atau tautan yang diunggah | material, study material, document, file (sebagai nama objek) |
-| **Citation** | stempel lokasi di dalam source | reference, source link |
-| **Concept** | unit yang diukur | module, node (di copy), topic, lesson |
-| **Map** | graf concept + status | roadmap, plan, learning path |
-| **Exam** | titik akhir bertanggal | goal, target, deadline |
-| **Scope** | concept yang diujikan di satu exam | syllabus, coverage |
-| **Measure / Teach / Practice / Review** | empat jenis session | learn new, study, drill |
-| **Exam check** | session simulasi sebelum exam | mock exam, tryout |
-| **Your estimate / SYNQ estimate** | dua sisi kalibrasi | self-assessment, AI prediction |
-| **Gap** | selisih kedua estimate | bias, error, miscalibration (di copy) |
-| **Recovery path** | urutan bantuan setelah salah | remedial, help |
-| **Card** | item ingatan dua sisi | flashcard (boleh di copy landing saja) |
-| **History** | daftar session lampau | sessions (sebagai nama halaman) |
+| **Course** | the home container | class, topic, project, notebook, subject |
+| **Source** | an uploaded file or link | material, document, file (as an object name), library item |
+| **Citation** | a located reference inside a source | reference, source link |
+| **Unit** | a group of concepts on the Path | chapter, module, level, section |
+| **Concept** | the tracked unit of understanding | lesson, node, topic, skill |
+| **Path** | the course roadmap of units and concepts | map, roadmap, plan, learning path, graph |
+| **Exam** | a dated end point | goal, deadline, target |
+| **Scope** | the concepts an exam covers | syllabus, coverage |
+| **Measure / Teach / Practice / Review** | the four session kinds | learn new, study, drill |
+| **Exam check** | an independent simulated exam | mock exam, tryout |
+| **Your estimate / SYNQ estimate** | the two sides of calibration | self-assessment, AI prediction |
+| **Gap** | the difference between the two estimates | bias, error, miscalibration |
+| **Recovery** | the ladder of help after a wrong answer | remedial, help menu |
+| **Card** | a two-sided recall item | flashcard (landing page only) |
+| **History** | the list of past sessions | sessions (as a page name) |
+| **Ask SYNQ** | the course tutor entry | chat, assistant, AI |
 
-"Material" tidak dipakai sebagai kata benda di UI. Kata itu ambigu antara file dan isi pelajaran, dan itulah sumber kekacauan istilah di v2.
+Copy rules (binding):
 
-Aturan copy tambahan:
-
-- Sentence case untuk semua label dan tombol ("Start practice", bukan "Start Practice").
-- Sapa pengguna dengan "you". Hindari "the user" atau "learners" di UI.
-- Tanggal: `28 Nov`, `28 Nov, 2:20 PM`. Relatif: `6 days left`, `Due today`.
-- Halaman source disingkat `p. 13`, slide `slide 4`, video `12:40`.
+- **Casing and voice.**
+  - Sentence case everywhere ("Start practice").
+  - Address the student as "you".
+  - No em-dash or en-dash characters in UI copy; use a period, comma or colon.
+- **Dates.**
+  - Absolute: `28 Nov`, `28 Nov, 2:20 PM`.
+  - Relative: `6 days left`, `Due today`.
+- **Locators.** `p. 13`, `slide 4`, `12:40`.
+- **Build status stays out of the UI.** No "demo", "prototype", "synthetic", "static", "mock", "simulated", "not live", "coming soon". Build status belongs in README and docs.
+- **No UI text that explains the UI.** If a layout needs a caption, change the layout.
+- **Separators.** At most one middle dot (`·`) per line of metadata.
 
 ---
 
-## 5. Peta situs dan rute
+## 5. Sitemap and routes
 
 ```
-/welcome                                       public
-/                                              Home (lintas course)
-/courses/new                                   New course (wizard)
-/courses/:courseId                             → redirect ke /courses/:courseId/map
-/courses/:courseId/map                         Map: concept + status
-/courses/:courseId/map/:conceptId              Concept detail (panel di atas Map)
-/courses/:courseId/calibration                 Calibration
-/courses/:courseId/sources                     Sources
-/courses/:courseId/sources/:sourceId           Source reader (#loc untuk lompat ke citation)
-/courses/:courseId/cards                       Cards: due + per concept
-/courses/:courseId/history                     History
-/courses/:courseId/exams                       Exams: tanggal dan scope
-/courses/:courseId/sessions/:sessionId         Session room (focus mode)
-/courses/:courseId/sessions/:sessionId/summary Session summary
-/settings                                      Settings
-/help                                          Help + shortcuts + "How SYNQ estimates"
-*                                              Not found
+/welcome                                   Landing (public)
+/                                          Home
+/courses                                   Your courses
+/courses/new                               Setup survey
+/courses/:courseId                         → /courses/:courseId/path
+/courses/:courseId/path                    Path
+/courses/:courseId/path/:conceptId         Concept sheet (over the Path)
+/courses/:courseId/calibration             Calibration
+/courses/:courseId/sources                 Sources
+/courses/:courseId/sources/:sourceId       Source reader (#loc jumps to a citation)
+/courses/:courseId/cards                   Cards
+/courses/:courseId/history                 History
+/courses/:courseId/exams/:examId           Exam sheet (over the current section)
+/courses/:courseId/sessions/:sessionId     Session room (focus mode)
+/courses/:courseId/sessions/:sessionId/summary   Session summary
+/settings                                  Settings
+/help                                      Help, shortcuts, "How SYNQ estimates"
+*                                          Not found
 ```
 
-### 5.1 Peran setiap halaman
+### 5.1 Screen contract
 
-| Halaman | Pertanyaan yang dijawab | Isi wajib, urut dari atas |
-|---|---|---|
-| Home | "What should I do today?" | exam terdekat + days left + readiness; satu **Next step**; daftar course dengan readiness dan gap terbesar; session yang belum selesai |
-| New course | "How do I start?" | lihat F1 |
-| Map | "Where am I in this course?" | pemilih exam (filter scope); graf concept dengan status; legenda status; Next step untuk course ini |
-| Concept detail | "Why is this concept here?" | status + alasan; Your estimate vs SYNQ estimate; evidence terakhir; misconception terbuka; citation; prerequisite dan concept sesudahnya; aksi Teach / Practice / Review |
-| Calibration | "How accurate is my gut feeling?" | per exam: Your estimate vs SYNQ estimate; daftar concept diurutkan dari gap terbesar; tren gap antar session; prompt reflektif |
-| Sources | "What did I upload, and can SYNQ read it?" | daftar source + status proses; concept yang diekstrak dari tiap source; Upload |
-| Source reader | "What does the source say exactly?" | teks section aktif; konteks sebelum dan sesudah; concept yang mengutip section ini |
-| Cards | "What do I need to recall again?" | jumlah due + tombol Start review; cards dikelompokkan per concept |
-| History | "What have I done?" | session per tanggal, jenis, concept yang tersentuh, perubahan status |
-| Exams | "What's tested, and when?" | exam bertanggal; scope yang bisa diedit; final estimate; isi actual score setelah exam |
-| Session room | "What is this step?" | lihat §7 |
-| Session summary | "What changed?" | concept yang statusnya berubah; gap sebelum dan sesudah; misconception baru; Next step |
+Content is listed in **priority** order. Composition is free within the focal and action rule.
+
+| Screen | Question it answers | Focal element | Primary action | Content by priority |
+|---|---|---|---|---|
+| Home | What should I do today? | **Continue card**: one Next step with its reason | Start / Resume | Continue card; nearest exam (chip); courses row (glyph, name, readiness, biggest gap); unfinished session |
+| Your courses | Where are my courses? | Course list | New course | Search; filter pills (All · Exam soon · Ready); course rows |
+| Setup survey | How do I start? | The single question | Continue | One question per screen (§7.1); progress bar; Back |
+| Path | Where am I on the way to the exam? | Focus station + Next step card | Start the Next step | Course header (glyph, name, exam chip); section pills; units with stations; scope filter |
+| Concept sheet | Why is this concept here? | Calibration pair | Teach / Practice / Review (one, by status) | Status + reason; Your estimate → SYNQ estimate → Gap with "Based on"; recent evidence; open misconceptions; citations; prerequisites and what builds on it |
+| Calibration | How accurate is my gut feeling? | The largest gap | Reteach that concept | Exam estimate pair; concepts sorted by gap; gap trend across sessions; reflective prompt |
+| Sources | What did I add, and can SYNQ read it? | Source list | Add source | Source rows with state; concepts extracted per source |
+| Source reader | What does the source say exactly? | The cited passage | Back to where I was | Passage with context; concepts citing this passage |
+| Cards | What should I recall again? | Due count | Start review | Due count; cards grouped by unit and concept |
+| History | What have I done? | Timeline | (browse) | Sessions by date: kind, concepts touched, status changes |
+| Exam sheet | What is tested, and when? | Date + readiness | Start exam check (≤ 7 days) / Edit | Date; scope; Your estimate vs SYNQ estimate; actual score after the exam |
+| Session room | What is this step? | The artifact or question | Check | §7 |
+| Session summary | What changed? | Status changes | Back to Path / Next step | Concepts whose status changed; gap before and after; new misconceptions |
 
 ### 5.2 Next step
 
-Satu rekomendasi, bukan daftar. Aturan prioritas, berhenti di aturan pertama yang cocok:
+One recommendation, never a list. Rules are evaluated in order; the first match wins.
 
-| # | Kondisi | Label tombol |
+| # | Condition | Button label |
 |---|---|---|
-| 1 | Ada session belum selesai | Resume session |
-| 2 | Ada source gagal diproses di course aktif | Fix source |
-| 3 | Ada concept Gap found dalam scope exam terdekat | Reteach {concept} |
-| 4 | Ada concept Not measured dalam scope | Measure {n} concepts (maks 5, urut topologis) |
-| 5 | Ada cards due | Review {n} cards |
-| 6 | Ada concept Building | Practice {concept} (yang paling banyak dipakai sebagai prerequisite) |
-| 7 | Exam ≤ 3 hari dan belum ada Exam check | Start exam check |
-| 8 | Semua Ready | Light review |
+| 1 | An unfinished session exists | Resume session |
+| 2 | A source in the active course failed | Fix source |
+| 3 | A concept in the nearest exam's scope is Gap found | Reteach {concept} |
+| 4 | Concepts in scope are Not measured | Measure {n} concepts (max 5, prerequisite order) |
+| 5 | Cards are due | Review {n} cards |
+| 6 | A concept is Building | Practice {concept} (the one most others require) |
+| 7 | Exam ≤ 3 days and no Exam check yet | Start exam check |
+| 8 | Everything in scope is Ready | Light review |
 
-Setiap rekomendasi tampil bersama satu kalimat alasan. Contoh copy:
+Each Next step carries one reason line, for example:
 
 > **Reteach Normalization**
-> You estimated 85. Your evidence points to 55. Final exam in 6 days.
+> You estimated 85. Your answers point to 55. Final in 6 days.
 
 ---
 
-## 6. Navigasi
+## 6. Navigation
 
-### 6.1 Tiga tingkat
+### 6.1 Shell (Quizlet structure)
 
-| Tingkat | Wadah | Isi |
-|---|---|---|
-| Global | sidebar | Home; daftar course (nama + titik readiness); New course; kaki: Help, Settings, theme toggle |
-| Course | tab di bawah judul course | Map · Calibration · Sources · Cards · History · Exams |
-| Session | focus mode | sidebar disembunyikan ke rail; topbar: course › session kind › concept, indikator langkah, Exit |
-
-Perubahan dari v2:
-
-- Sidebar tidak lagi berisi daftar session. Session pindah ke tab History per course; session yang belum selesai muncul di Home.
-- "Bahan belajar" dan "Kartu belajar" global dihapus. Sources dan Cards selalu hidup di dalam course.
-- Tombol "Belajar baru" dan "Latihan" dihapus. Session dimulai dari concept, Map, atau Next step, sehingga pengguna tidak memilih mode sebelum tahu apa yang perlu.
-
-### 6.2 Titik masuk session
-
-| Dari | Jenis session | Isi session |
-|---|---|---|
-| Next step | sesuai aturan §5.2 | otomatis |
-| Concept detail → Teach / Practice / Review | sesuai tombol | concept itu (+ prerequisite yang belum Ready, dengan konfirmasi) |
-| Map → pilih beberapa concept → Start practice | Practice | concept terpilih |
-| Cards → Start review | Review | cards due |
-| Exams → Start exam check | Exam check | sampel dari seluruh scope |
-
-### 6.3 Shortcuts
-
-Dipertahankan dari v2: `1–5` memilih opsi saat fokus di stage, `↑↓` di grup radio, `Enter`/`Space` membalik card saat tombol card difokuskan, `Ctrl+Enter` mengirim ke tutor, `Esc` menutup panel dan mengembalikan fokus. Ditambah: `S / U / G` untuk confidence (Sure / Unsure / Guess) saat input confidence aktif, `H` membuka tingkat hint berikutnya.
-
----
-
-## 7. Anatomi session
-
-### 7.1 Urutan langkah per jenis session
-
-| Jenis | Urutan |
+| Region | Content |
 |---|---|
-| Measure | estimate per concept → 2–3 item per concept (tanpa feedback benar/salah per item) → summary: Your estimate vs SYNQ estimate per concept |
-| Teach | per concept: predict the next step → penjelasan bercitation → check dengan confidence → (bila salah) recovery path → re-estimate |
-| Practice | item bervariasi yang tidak menyebut nama concept, tiga level; setiap jawaban dengan confidence; salah → recovery path |
-| Review | cards due; flip → rating diri (Got it / Shaky / Forgot); Forgot tiga kali → tawarkan Teach |
-| Exam check | estimate nilai exam → sampel scope tanpa bantuan → hasil: Your estimate vs SYNQ estimate vs check result |
+| Sidebar | Home · Your courses; group "Start here": New course; group "Your courses": course rows (glyph, name, one status line such as `Final in 6 days`); footer: Help · Settings · theme |
+| Top bar | Search ("Search your sources and concepts"); "+" (New course / Add source); profile |
+| Course header | Glyph, course name, exam chip (`Final · 6 days`); section pills: Path · Calibration · Sources · Cards · History |
+| Ask SYNQ | Floating pill, bottom centre, only inside a course; opens the tutor panel grounded in that course |
+| Session | Focus mode: sidebar and top bar hidden; slim bar with course › session kind › concept, step progress, Exit |
 
-Measure sengaja tidak memberi feedback per item. Tujuannya mengukur, dan feedback langsung akan mengubah jawaban berikutnya. Copy di awal Measure: "This is a quick check of where you stand. You'll see results at the end."
+The sidebar never lists sessions. Unfinished sessions surface on Home and in History.
 
-### 7.2 Satu langkah jawab
+### 6.2 Session entry points
 
-```
-[Prompt + citation konteks bila ada]
-   ↓
-[Answer]
-   ↓
-[How sure are you?  Sure / Unsure / Guess]   ← wajib, satu ketukan
-   ↓
-correct ──→ [Short confirmation + citation] ──→ Continue
-wrong   ──→ [Gap found] ──→ Recovery path (§7.3)
-```
-
-Confidence dikumpulkan setelah jawaban dipilih tetapi sebelum hasil terlihat.
-
-### 7.3 Recovery path
-
-Urutan tetap. Pengguna bisa berhenti di tingkat mana pun ketika sudah paham.
-
-| Tingkat (label UI) | Isi | Evidence yang dicatat |
+| From | Session kind | Content |
 |---|---|---|
-| 1. Hint | petunjuk terkecil yang membuka jalan tanpa memberi jawaban | `hint` |
-| 2. See the source | potongan source yang relevan, dengan citation stamp dan tautan ke Source reader | `read` |
-| 3. Worked example / Summary | contoh terselesaikan atau ringkasan concept, bercitation | `example` / `summary` |
-| 4. Try a similar one | item setara (bukan item yang sama) | `answer` |
+| Next step | per §5.2 | automatic |
+| Concept sheet → Teach / Practice / Review | per button | that concept (+ unready prerequisites, with confirmation) |
+| Path → select stations → Practice | Practice | selected concepts |
+| Cards → Start review | Review | due cards |
+| Exam sheet → Start exam check | Exam check | a sample of the whole scope |
 
-Aksi sekunder selalu tersedia: **Skip to next question**. Aksi ini dicatat sebagai `skip`, karena tingkat skip adalah metrik (Product Document §6.1).
+### 6.3 Keyboard
 
-Bila jawaban salah mengungkap pola, sistem mencatat Misconception dan menampilkannya di session summary serta concept detail.
-
-### 7.4 Context panel di session
-
-Panel kanan (dari v2) dipertahankan dengan tiga tab: **Source** (citation aktif), **Concept** (status + prerequisite concept yang sedang dikerjakan), **Tutor** (tanya bebas, setiap jawaban berlabel grounding). Tab Rencana v2 diganti tab Concept, karena rencana sekarang hidup di Map.
-
-### 7.5 Akhir session
-
-Session selalu berakhir di Session summary, bukan kembali ke daftar. Summary adalah satu-satunya tempat yang menunjukkan sebab-akibat antara usaha dan perubahan status, jadi tidak boleh dilewati diam-diam.
-
----
-
-## 8. Alur utama
-
-### F1 — New course
-
-```
-1 Course name
-2 Upload sources (boleh lanjut sambil diproses)
-3 Exam: name + date (boleh dilewati → course "No exam set")
-4 Review concepts hasil ekstraksi: merge, rename, delete, set prerequisites
-5 Your estimate: "If the exam were tomorrow, what would you score?"
-6 Measure (session diagnostik, ±10 menit)
-7 Map pertama dengan status + Next step
-```
-
-Langkah 4 boleh ditunda, tetapi Map menampilkan label "Concepts not reviewed yet" sampai pengguna membukanya. Langkah 5 tidak boleh dilewati jika Measure dijalankan, karena tanpanya gap awal tidak ada.
-
-### F2 — Loop harian
-
-```
-Home → Next step → Session room → Session summary → Map (status terbaru)
-```
-
-Target: dari membuka aplikasi sampai langkah pertama session ≤ 2 klik.
-
-### F3 — Loop kalibrasi per concept
-
-```
-Your estimate → Answer + confidence → See the gap
-      ↑                                   ↓
-  Re-estimate ←── Recovery: source / example / summary
-(berulang sampai concept Ready atau exam tiba)
-```
-
-### F4 — Menjelang exam (H-3)
-
-```
-Home menampilkan banner exam → Start exam check → hasil 3 kolom
-(Your estimate · SYNQ estimate · Check result) → concept dengan gap terbesar → Reteach
-```
-
-### F5 — Setelah exam
-
-```
-Exam lewat → prompt "How did you score?" (opsional)
-→ simpan MC_actual → arsipkan exam → scope exam berikutnya jadi default Map
-```
-
-### F6 — Source gagal
-
-```
-Upload → failed (mis. "Scanned PDFs aren't supported yet") → source card berstatus failed
-+ alasan + aksi (Upload again / Try another format / Remove) → concept dari source lain tetap jalan
-```
-
----
-
-## 9. Aturan tampilan informasi
-
-1. **Urutan pembacaan kalibrasi selalu: Your estimate → SYNQ estimate → Gap.** Kolom tidak boleh dibalik di layar mana pun.
-2. **Gap ditulis bertanda dan berarti.** "+30 · You're more confident than your answers show", bukan "+30" saja, bukan "30 wrong".
-3. **Prediksi selalu disertai "Based on":** jumlah jawaban, level, waktu, terakhir dikerjakan. Contoh: "Based on 6 answers (2 apply-level), last practiced 2 days ago." Bila evidence < 3 jawaban, tampilkan "Not enough evidence yet" dan sembunyikan angka.
-4. **Mastery tampil sebagai status di Map, sebagai angka di detail.** Map tidak menampilkan persentase per node agar tidak menjadi papan skor.
-5. **Tidak ada skor session kumulatif.** Session summary menampilkan perubahan status, bukan "8/10 correct".
-6. **Citation muncul di setiap penjelasan, item, card, dan langkah recovery.** Bila tidak ada, label "Not backed by a source" wajib.
-7. **Waktu relatif untuk exam, absolut untuk history.** "6 days left" di Home; "28 Nov, 2:20 PM" di History.
-
----
-
-## 10. State dan kasus tepi
-
-| Kondisi | Perlakuan | Copy utama |
-|---|---|---|
-| Belum ada course | Home = empty state, satu aksi | "Add your first course" · New course |
-| Source masih diproses | Map menampilkan concept yang sudah ada + baris status | "1 source is still processing" |
-| Semua source gagal | Map tidak dibuat; arahkan ke Sources dengan alasan dan aksi | "SYNQ couldn't read your sources" |
-| Tanpa exam | status concept tetap jalan; Home tanpa hitung mundur; aturan 7 di §5.2 diabaikan | "No exam set" · Add exam |
-| Exam lewat tanpa actual score | exam diarsipkan setelah 7 hari; prompt muncul sekali | "How did you score on {exam}?" |
-| Concept dihapus pengguna | evidence disimpan tetapi tidak dihitung; bisa dipulihkan dari Exams → scope | "Concept removed" · Undo |
-| Evidence < 3 untuk satu concept | status Not measured atau Building, angka disembunyikan | "Not enough evidence yet" |
-| Pengguna tidak memberi confidence | tidak bisa dilewati; input satu ketukan. Bila session ditutup di langkah ini berulang, catat sebagai metrik | — |
-| Item dianggap salah oleh pengguna | aksi di setiap item; item ditandai dan tidak dihitung ke mastery sampai ditinjau | "Report question" |
-
----
-
-## 11. Migrasi dari implementasi referensi
-
-| v2 (sekarang) | v3 | Catatan |
-|---|---|---|
-| `/` daftar sesi + sapaan | `/` Home lintas course | |
-| `/learn/new`, `/practice/new` | `/courses/new` + titik masuk session §6.2 | wizard mode dihapus |
-| `/sessions/:id` | `/courses/:courseId/sessions/:sessionId` | |
-| `/sessions/:id/plan` | `/courses/:courseId/map` | daftar teks jadi graf |
-| `/sessions/:id/sources/:sourceId` | `/courses/:courseId/sources/:sourceId#loc` | |
-| `/library` | `/courses/:courseId/sources` | tidak ada library global |
-| `/flashcards`, `/flashcards/:deckId` | `/courses/:courseId/cards` | deck jadi filter per concept |
-| `LESSONS`, `PRACTICE` | `Concept` + `Item` | step `mcq / select-part / order / slider / flashcards` jadi `Item.kind` |
-| `DECKS` | `Item` berjenis `card` | |
-| `cardRatings` (`nempel` / `ragu`) | `Evidence` activity `card` | rating jadi Got it / Shaky / Forgot |
-| `session.progress.steps` | `Evidence` | progres tidak disimpan di session lagi |
-| `concepts[].requires / future` | `Concept.requires` | `future` diturunkan dari kebalikan `requires` |
-| Help: "rating bukan nilai penguasaan" | Help: "How SYNQ estimates your readiness" | copy dibalik |
-| Seluruh copy UI bahasa Indonesia | Seluruh copy UI bahasa Inggris | termasuk label di Bagian A, lihat §12.2 |
-
-Data seed v2 dipetakan ke tiga course demo: Software Testing, Calculus, Database Systems. Python Loops digabung sebagai course keempat atau dihapus (keputusan §13).
-
----
-
-## 12. Dampak ke Bagian A
-
-### 12.1 Kebutuhan komponen baru
-
-Nilai visual ditulis di DESIGN.md Bagian A, bukan di sini. Daftar ini hanya menyatakan kebutuhan.
-
-| Komponen | Kebutuhan informasi |
+| Key | Action |
 |---|---|
-| Map node | nama concept, status (6 nilai §3.2), tanda dipilih, tanda concept dalam scope exam aktif |
-| Map edge | arah prerequisite; edge ke concept Locked dibedakan |
-| Calibration pair | dua nilai berlabel (Your estimate, SYNQ estimate) + gap bertanda + kalimat makna; varian "Not enough evidence yet" |
-| Confidence input | tiga pilihan (Sure / Unsure / Guess), satu ketukan, bisa dari keyboard |
-| Estimate input | angka 0–100 dengan label konteks ("exam score", "this concept") |
-| Recovery ladder | 4 tingkat, menunjukkan tingkat saat ini dan yang sudah dibuka |
-| Exam card | nama, tanggal, days left, readiness |
-| Next step | satu aksi, satu kalimat alasan, satu tombol |
-| Status change row | concept, status lama → status baru, untuk session summary |
+| `1-5` | Choose an option while focus is inside the session stage |
+| `↑ ↓` | Move inside a radio group |
+| `Enter` / `Space` | Flip a focused card |
+| `S` / `U` / `G` / `D` | Sure / Unsure / Guess / I don't know yet, while confidence input is active |
+| `H` | Next recovery rung |
+| `Ctrl+Enter` | Send to Ask SYNQ |
+| `Esc` | Close the sheet or panel and return focus |
 
-Arah awal untuk Bagian A (perlu persetujuan): status concept memakai keluarga warna yang sudah ada (action, success, error, marker, netral), dan oranye marker tetap berarti "you are here" sehingga dipakai untuk node yang sedang dikerjakan, bukan untuk status.
-
-### 12.2 Copy di Bagian A yang harus diganti ke bahasa Inggris
-
-Bagian A memuat beberapa string UI dalam bahasa Indonesia. Nilainya diganti di DESIGN.md, bukan di sini; daftar ini hanya penanda.
-
-| Komponen | Sekarang | Ganti ke |
-|---|---|---|
-| `.cite-loc` | `hlm. 13` | `p. 13` |
-| `.cite` unavailable | `· tidak tersedia` | `· unavailable` |
-| `.grounding` source | Berdasarkan materi kamu | From your sources |
-| `.grounding` extra | Penjelasan tambahan | Extra explanation |
-| `.grounding` unsupported | Belum didukung sumber | Not backed by a source |
-| Toast action | Urungkan | Undo |
-| Font | Plus Jakarta Sans | tetap; mendukung Latin penuh |
+Single-key shortcuts never fire while typing.
 
 ---
 
-## 13. Keputusan terbuka
+## 7. Flows and session anatomy
 
-| # | Pertanyaan | Opsi | Rekomendasi sementara |
+### 7.1 Setup survey (F1)
+
+One question per screen, a progress bar at the top, and large choice tiles.
+
+1. "What course is this?" Name the course; a glyph is generated from it.
+2. "Add your sources." Drop zone. Processing continues in the background.
+3. "When is your exam?" Name and date, or "No exam yet".
+4. "Here's what we found." Units and concepts, editable: rename, merge, remove, reorder, set prerequisites.
+5. "If the exam were tomorrow, what would you score?" Your estimate for the exam. This step is required before step 6.
+6. "Let's see where you stand." Measure, about 10 minutes, at most 5 concepts. The student can choose "Later".
+7. **The Path reveals** with the first statuses. This is a transition, not a page load.
+
+### 7.2 Daily loop (F2)
+
+```
+Home → Next step → Session room → Session summary → Path (updated)
+```
+
+From opening the app to the first session step takes at most 2 clicks.
+
+### 7.3 Session kinds
+
+| Kind | Sequence | Independent? |
+|---|---|---|
+| Measure | estimate per concept → 2-3 items per concept, no per-item feedback → reveal: Your estimate vs SYNQ estimate per concept | yes |
+| Teach | Orient → Predict → Check (with confidence) → on a wrong answer: Recovery → re-estimate | no |
+| Practice | varied items that never name the concept, three levels; confidence on every answer; Recovery on a wrong answer | no |
+| Review | cards due → flip → self-rating: Got it / Shaky / Forgot; Forgot three times offers Teach | no |
+| Exam check | estimate for the exam → sample of the scope, no help → result: Your estimate · SYNQ estimate · Check result | yes |
+
+Opening copy for Measure: "A quick check of where you stand. You'll see how it went at the end."
+
+### 7.4 One answer step
+
+```
+Prompt (+ citation context)
+  → Answer
+  → "How sure are you?"  Sure · Unsure · Guess · I don't know yet   (one tap, required)
+  → correct: short confirmation + citation → Continue
+  → wrong:   "Gap found" → Recovery
+```
+
+Confidence is collected after the answer is chosen and before the result shows.
+
+### 7.5 Recovery
+
+| Rung | Label | Content | Evidence |
 |---|---|---|---|
-| 1 | Skala confidence | 3 tingkat (Sure / Unsure / Guess) atau slider 0–100 | 3 tingkat, dipetakan ke 0.9 / 0.6 / 0.3; lebih cepat dan cocok untuk mobile |
-| 2 | Estimate per concept atau hanya per exam | per concept tiap session / per exam di awal dan akhir | per exam wajib, per concept hanya di awal Teach |
-| 3 | Bentuk Map di mobile | graf / daftar berlapis menurut kedalaman prerequisite | daftar berlapis di < 768, graf di desktop |
-| 4 | Siapa yang menyetel bobot concept | sama rata / dari silabus / pengguna | sama rata, bisa diubah di Exams |
-| 5 | Tutor bebas di luar session | ada di concept detail / hanya di session | hanya di session untuk v1, agar setiap tanya menghasilkan evidence |
-| 6 | Python Loops di seed | jadi course sendiri / hapus | hapus; tiga course cukup untuk demo |
-| 7 | Kolaborasi atau berbagi course | ada / tidak | tidak untuk v1 |
-| 8 | Label untuk prediksi sistem | "SYNQ estimate" / "Your evidence says" | uji dengan 5 pengguna; "Your evidence says" menaruh bukti, bukan sistem, sebagai pihak yang menilai |
-| 9 | Dukungan bahasa Indonesia nanti | UI en saja / en + id via i18n | en saja untuk v1, tetapi semua string lewat satu file copy agar id bisa ditambah tanpa mengubah IA |
+| 1 | Hint | the smallest unblocking hint | `hint` |
+| 2 | See the source | the cited passage, opens the Source reader without losing work | `read` |
+| 3 | Worked example / Summary | a cited example or summary | `example` / `summary` |
+| 4 | Try a similar one | an equivalent new item | `answer` |
+
+- "Skip" is always available as a secondary action and is logged as `skip`.
+- The student's attempt stays visible beside the ladder.
+- A wrong answer that reveals a pattern records a Misconception.
+
+### 7.6 Session summary
+
+Every session ends on its summary. The summary shows:
+
+- status changes, for example "Normalization: Gap found → Building"
+- the gap before and after
+- new misconceptions
+- one Next step
+
+It never shows "8/10 correct".
+
+### 7.7 Before and after an exam (F4, F5)
+
+- **3 days or fewer before:** Home shows the exam, and the Next step becomes "Start exam check".
+- **After the exam date:** the exam sheet asks "How did you score on {exam}?" once (optional), stores `actualScore`, and archives the exam. The next exam's scope becomes the Path default.
+
+### 7.8 A source fails (F6)
+
+The failed source row shows its reason and actions: Upload again, Try another format, Remove. Concepts from other sources keep working.
+
+Example reason: "Scanned PDFs aren't supported yet. Try a text-based PDF."
+
+---
+
+## 8. Display rules
+
+1. Calibration always reads **Your estimate → SYNQ estimate → Gap**. The order is never reversed.
+2. The Gap is signed and has meaning, for example "+30 · You're more confident than your answers show".
+3. Every estimate has "Based on" text, for example "Based on 6 answers, 2 at apply level, last practiced 2 days ago". With fewer than 3 independent answers, show "Not enough evidence yet".
+4. Status shows as a mark on the Path and as a full label with its reason in the Concept sheet. Mastery percentages never appear on the Path.
+5. No cumulative session score anywhere.
+6. Every explanation, item, card and recovery step carries a citation or "Not backed by a source".
+7. Exams use relative time ("6 days left"); History uses absolute time.
+
+---
+
+## 9. States and edge cases
+
+| Condition | Behaviour | Main copy |
+|---|---|---|
+| No courses | Home shows one invitation and one action | "Add your first course" · New course |
+| Source processing | The Path shows the concepts found so far, plus a quiet row | "1 source is still processing" |
+| All sources failed | No Path yet; Sources shows the reasons and actions | "SYNQ couldn't read your sources" |
+| No exam | Statuses still work; the exam chip reads "No exam yet"; Next step rule 7 is skipped | "No exam yet" · Add exam |
+| Exam passed without a score | Archived after 7 days; the prompt appears once | "How did you score on {exam}?" |
+| Concept removed | Its evidence is kept but not counted; it can be restored | "Concept removed" · Undo |
+| Fewer than 3 independent answers | No number is shown | "Not enough evidence yet" |
+| Long course (30+ concepts) | Units collapse except the focus unit and the next | unit name · "8 concepts" |
+| Long concept name | Wraps to 2 lines under the station, never truncates mid-word | — |
+| Question seems wrong | Every item offers a report action; the item is excluded from mastery until reviewed | "Report question" |
+
+---
+
+## 10. Demo scenarios (prototype only)
+
+Five authored snapshots of the same story drive the prototype. A small demo pill switches between them. The pill stays out of the Tab order, is collapsed by default, and is labelled `S3 · Mid-semester`.
+
+| ID | Scenario | What it shows |
+|---|---|---|
+| S1 | New course | Sources in, concepts found, nothing measured, estimate step |
+| S2 | After Measure | First gaps revealed |
+| S3 | Mid-semester (default) | Mixed statuses; Normalization 85 / 55 / +30 |
+| S4 | Exam in 3 days | Exam focus; Next step: Start exam check |
+| S5 | After exam | "How did you score?" prompt; archive |
+
+All scenario values are authored data in fixtures with a `demo` field, so real logic can replace them later without changing the shape.
+
+---
+
+## 11. Open decisions
+
+| # | Question | Current default |
+|---|---|---|
+| D1 | Units by source chapter or by prerequisite depth? | Source chapter, editable in setup step 4 |
+| D2 | Your estimate input: dial, slider, or tiles? | Dial on desktop, tiles on mobile; decide in comps |
+| D3 | Does Ask SYNQ evidence count toward anything? | Logged as `ask`; never moves the SYNQ estimate |
+| D4 | Final label for the system estimate | "SYNQ estimate" (test "Your answers say" later) |
+| D5 | Exam check length | 10 items or 15 minutes, whichever comes first |
