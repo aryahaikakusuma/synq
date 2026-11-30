@@ -149,6 +149,8 @@ React 18, Vite 5, react-router 6, lucide-react, self-hosted Plus Jakarta Sans an
 
 ## Evidence on Hand
 
+- Teaching material for the reference courses is written by agents as standard textbook content, labelled "Extra explanation" unless it rests on an existing source excerpt (AGENTS.md, Course content). Normalization is written and reviewed first.
+
 - `docs/foundation/STRATEGY-BRIEF.md`: the strategic brief this foundation was written from.
 - `docs/reference/DESIGN-SYSTEM.md`: the original reference-grounded design system. Its accessibility, citation, source-state, lesson-loop and keyboard contracts remain valid. Its session-first IA and its "no mastery number" stance are superseded.
 - `docs/reference/quizlet.png`, `docs/reference/briliant.png`: visual references.

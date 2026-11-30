@@ -29,17 +29,17 @@ colors:
   alert-rose: "#B42F4F"
   alert-wash: "#FDEEF2"
   focus-ring: "#3D3FCC"
-  dark-canvas: "#111331"
-  dark-surface: "#1A1D45"
-  dark-surface-lifted: "#242858"
-  dark-surface-selected: "#30356E"
-  dark-line-control: "#7D84BF"
-  dark-text: "#F4F5FF"
-  dark-text-soft: "#B5B9DE"
-  dark-text-faint: "#9096C2"
-  dark-indigo: "#7C7EF5"
-  dark-on-indigo: "#111331"
-  dark-indigo-text: "#A9ABFF"
+  dark-canvas: "#121316"
+  dark-surface: "#1B1C21"
+  dark-surface-lifted: "#25262D"
+  dark-surface-selected: "#30323B"
+  dark-line-control: "#7E8192"
+  dark-text: "#F3F3F6"
+  dark-text-soft: "#B8BAC6"
+  dark-text-faint: "#9093A2"
+  dark-indigo: "#8587F5"
+  dark-on-indigo: "#121316"
+  dark-indigo-text: "#ABADFF"
   dark-you-orange: "#FF9A5C"
   dark-you-orange-text: "#FFB27F"
   dark-evidence-green: "#62D9A8"
@@ -182,7 +182,7 @@ One signature moment sits at the centre: your estimate and your evidence side by
 **Physical scene.** A student at a laptop in a library or a classroom in daylight, and a projector in a bright room. That scene sets the theme:
 
 - **Light is the default:** white working surfaces on a faintly indigo-tinted canvas.
-- **Dark is a derived theme** with the same hierarchy, for evening study.
+- **Dark is a derived theme** with the same hierarchy, for evening study. Its surfaces are **neutral graphite with no blue tint**; indigo appears only on actions and active states, and orange only for "you". Dark must never read as "all blue".
 - **Web first.** The design is set and judged at 1280-1440 px. Mobile (375 px) is complementary: it must work and read well, but it never drives a desktop decision.
 
 **Feel: warm, confident, honest.** A study partner who tells you the truth kindly. Never a dashboard, never a game, never a test paper.
@@ -269,15 +269,17 @@ One signature moment sits at the centre: your estimate and your evidence side by
 
 | Pair | Ratio |
 |---|---|
-| dark-text / dark-canvas | 16.66 |
-| dark-text-soft / dark-surface | 8.39 |
-| dark-text-faint / dark-surface | 5.61 |
-| dark-on-indigo / dark-indigo | 5.30 |
-| dark-indigo-text / dark-surface | 7.63 |
-| dark-you-orange-text / dark-surface | 9.13 |
-| dark-evidence-green / dark-surface | 9.20 |
-| dark-alert-rose / dark-surface | 7.64 |
-| dark-line-control / dark-surface | 4.54 |
+| dark-text / dark-canvas | 16.77 |
+| dark-text / dark-surface | 15.36 |
+| dark-text-soft / dark-surface | 8.81 |
+| dark-text-faint / dark-surface | 5.57 |
+| dark-text-faint / dark-surface-lifted | 4.94 |
+| dark-on-indigo / dark-indigo | 6.00 |
+| dark-indigo-text / dark-surface | 8.22 |
+| dark-you-orange-text / dark-surface | 9.66 |
+| dark-evidence-green / dark-surface | 9.73 |
+| dark-alert-rose / dark-surface | 8.08 |
+| dark-line-control / dark-surface (non-text) | 4.41 |
 
 **Failing pairs that must never ship:**
 

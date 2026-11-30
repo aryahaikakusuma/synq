@@ -21,7 +21,26 @@ These rules extend the user-scope instructions for this repository. Where they c
 | `docs/reference/` | the original design system and visual references (evidence, not authority) |
 | `docs/ROADMAP.md` | build phases, gates and the Phase 0 task list |
 
-Each file wins for the thing it owns. Do not invent educational claims, source excerpts, research results or validation numbers.
+Each file wins for the thing it owns. Do not invent source excerpts, research results, validation numbers, testimonials or usage claims.
+
+## Course content (reference workspace)
+
+Agents **write the teaching material** for the reference courses (Database Systems, Software Testing, Calculus), because the existing content module only holds short excerpts.
+
+- **What to write:** standard, verifiable textbook material, at undergraduate level, in English. Per topic:
+  - a Predict question
+  - 3-6 sections
+  - inline figures
+  - key ideas
+  - flashcards
+  - quiz items with Recovery hints and worked examples
+- **Grounding:**
+  - A passage built on an existing source excerpt carries that citation.
+  - Everything else carries the grounding label "Extra explanation".
+  - Never attach a citation to text the source does not support, and never invent a page or slide number.
+- **Figures** are authored, not stock: example tables (for instance a relation before and after 2NF), dependency diagrams and worked steps, as accessible SVG or HTML tables with alt text and captions. There are no screenshots of real slides unless Heika supplies them.
+- **Review gate:** write **Normalization first** (Database Systems) and stop for Heika's review before writing other topics.
+- **No facts about real people, institutions or results.** Examples use neutral, realistic data (course codes, student IDs, product orders).
 
 ## Skills
 
