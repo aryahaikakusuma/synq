@@ -52,8 +52,11 @@ Read with `AGENTS.md`, `PRODUCT.md`, `IA.md`, `DESIGN.md` and `TASTE.md`.
 
 - 0.2: Added the reference workspace, IA-shaped content and eight generation boundaries. Heika approved continuing with missing content listed in `docs/PHASE-0.md`. Build passed (3.18s), 17 tests passed, copy check passed (14 references across 26 files).
 
+- 0.3: Added pure, clock-injected scoring/status/readiness/Next step functions and 36 Vitest tests. Normalization derives 85 / 55 / +30 / Gap found. Build passed (3.24s), 17 Node tests and 36 Vitest tests passed, copy check passed (23 references across 28 files).
+
 ## Gotchas
 
 - The harness opened the parent workspace, not the nested app repository. The first document reads failed and impeccable context inspected that parent. Located the six documents, read them in order, checked the nested repository was clean on `main`, and moved the session into `synq-study-app` before editing app files. Do not infer missing product context from the parent folder.
 - The archive copy included a state-picker namespace and obsolete assumptions that recovery or assisted practice could move the estimate. Removed the picker labels and corrected that recovery/independent-check wording during the port; do not reuse old status transitions as domain rules.
 - Direct PDF reading is unsupported by this model. The installed PyMuPDF extracted the authorized Product Document, but the first console print failed on Windows' default encoding. Re-ran Python with `-X utf8`; section 4.3 was then readable. No PDF dependency was added.
+- Choosing Vitest 3 for direct compatibility with Vite 5 introduced audited critical transitive vulnerabilities. Replaced it before committing with patched Vitest 4.1.12 and a separate test config. Only Vitest was added directly; the app's Vite version was not changed. Always audit the selected version, not just its compatibility range.

@@ -44,6 +44,20 @@ Only independent answers count (IA v4). Concepts without usable answers are omit
 5. IA §7.7 archives after the exam date; §9 says a scoreless exam archives after seven days. Phase 0 selects the nearest upcoming exam and does not implement the later archive/prompt workflow.
 6. The TASTE screen checklist requires a primary button; Phase 0 explicitly requires only a screen-name heading. Heading-only routes intentionally have no button.
 
+## Domain edge policies
+
+- All domain functions accept `now`; no hidden clock, storage or UI state is read.
+- A concept with 1-2 usable independent answers, or no student estimate, stays provisionally Building rather than receiving Ready or a numeric gap. IA does not name a separate partial-evidence status. Prerequisites still take precedence over Not measured.
+- Exam estimates require at least three independent answers across that exam scope. The normalized formula includes answered concepts and omits unanswered/removed concepts; concept estimates individually require three answers.
+- IA §5.2 has no recommendation for an empty scope or an Underconfident-only scope with no other matching rule. `getNextStep` returns null rather than inventing a ninth rule.
+- Confidence gap accepts an explicit numeric mapping from its caller. It returns null without one; the documents do not assign numbers to Sure, Unsure, Guess and I don't know yet.
+- Reported items, removed concepts, future/invalid timestamps, non-answer events and guided sessions are excluded. A true independent flag on a Practice answer is insufficient.
+- Recency weights are rescaled by a common factor to avoid numeric underflow. This is algebraically identical to the specified half-life formula, not a new scoring rule.
+
+## Dependency audit
+
+Vitest is the only added direct devDependency: **4.1.12**, pinned after a live registry check. Its private Vite 8 dependency is isolated by `vitest.config.js`; the app remains on Vite 5.4.21. The first uncommitted Vitest 3.2.7 install was replaced after audit exposed critical transitive advisories. The patched install reports **4 remaining vulnerabilities (3 moderate, 1 high)** in the existing Vite/esbuild and React Router dependency chains. No forced upgrade or unrelated dependency change was made. Keep development servers local; dependency upgrades need a separate decision.
+
 ## Verification output
 
 Outputs below are actual run excerpts. Font asset listings and per-test durations are omitted.
@@ -78,4 +92,26 @@ npm test
 
 node scripts/check-copy.mjs
 Copy checks passed: 14 references across 26 source files; plural, interpolation and accessibility labels verified.
+```
+
+### 0.3
+
+```text
+npm run build
+✓ built in 3.24s
+
+npm test
+ℹ tests 17
+ℹ pass 17
+ℹ fail 0
+RUN v4.1.12
+Test Files 1 passed (1)
+Tests 36 passed (36)
+
+node scripts/check-copy.mjs
+Copy checks passed: 23 references across 28 source files; plural, interpolation and accessibility labels verified.
+
+npm ls vite vitest --depth=1
+vite@5.4.21
+vitest@4.1.12 -> vite@8.4.0
 ```
