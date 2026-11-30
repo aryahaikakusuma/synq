@@ -50,6 +50,7 @@ test('missing content and unsupported questions do not produce invented replies'
   assert.deepEqual(content.getProblems('c-write'), []);
   assert.deepEqual(content.getKeyIdeas('c-write'), []);
   assert.equal(content.answerSideQuestion({ conceptId: 'normalization', intent: 'arbitrary question' }), null);
+  assert.equal(content.answerSideQuestion({ conceptId: 'normalization', itemId: 'normalization-atomic', question: 'An unrelated question' }), null);
 });
 test('callers cannot mutate the content catalog or another workspace', () => {
   const first = content.getProbes('normalization');

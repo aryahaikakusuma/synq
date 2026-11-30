@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as domain from './index.js';
 import { createReferenceWorkspace } from '../content/workspace.js';
+import { en } from '../copy/en.js';
 
 const now = new Date('2026-11-30T12:00:00Z');
 function courseWith(results = [true, true, false], estimate = 70) {
@@ -125,6 +126,8 @@ describe('Product Document section 4.3', () => {
     expect(result.synqEstimate).toBeCloseTo(55, 10);
     expect(result.gap).toBeCloseTo(30, 10);
     expect(result.status).toBe('gap-found');
+    expect(`Your ${en.activity.number(result.yourEstimate)} · SYNQ ${en.activity.number(result.synqEstimate)} · ${en.study.points(Number(en.activity.number(result.gap)))} · ${en.workspace.gapFound}`)
+      .toBe('Your 85 · SYNQ 55 · +30 · Gap found');
     expect(result.message).toBeNull();
     expect(domain.getNextStep(course, now).conceptIds).toEqual(['normalization']);
   });

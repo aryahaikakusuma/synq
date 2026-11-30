@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { en } from './copy/en.js';
+import { WorkspaceProvider } from './state/workspace.jsx';
 import { redirectRoutes, redirectTarget, screenRoutes } from './routes.js';
 
 export function Screen({ name }) {
@@ -21,8 +22,10 @@ export function AppRoutes() {
 }
 export default function App() {
   return (
-    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <AppRoutes />
-    </BrowserRouter>
+    <WorkspaceProvider>
+      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <AppRoutes />
+      </BrowserRouter>
+    </WorkspaceProvider>
   );
 }

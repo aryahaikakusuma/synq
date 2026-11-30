@@ -40,7 +40,8 @@ export function getProblems(conceptIds) {
 export function getKeyIdeas(conceptId) {
   return copy(keyIdeas.filter((idea) => idea.conceptId === conceptId));
 }
-export function answerSideQuestion({ conceptId, itemId, intent = 'explanation' }) {
+export function answerSideQuestion({ conceptId, itemId, question, intent = 'explanation' }) {
+  if (question) return null;
   const item = items.find((entry) => entry.id === itemId && entry.conceptId === conceptId);
   if (intent === 'hint' && item?.hints?.length) return copy({ text: item.hints[0], citation: item.citation });
   if (intent === 'explanation' && item?.explain) return copy({ text: item.explain, citation: item.citation });

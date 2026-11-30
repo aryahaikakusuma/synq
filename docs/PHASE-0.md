@@ -43,6 +43,8 @@ Only independent answers count (IA v4). Concepts without usable answers are omit
 4. IA §3.3 abbreviates the exam estimate as a weighted sum. Product Document §4.3 explicitly divides by the sum of weights. Use the normalized formula.
 5. IA §7.7 archives after the exam date; §9 says a scoreless exam archives after seven days. Phase 0 selects the nearest upcoming exam and does not implement the later archive/prompt workflow.
 6. The TASTE screen checklist requires a primary button; Phase 0 explicitly requires only a screen-name heading. Heading-only routes intentionally have no button.
+7. DESIGN's Ask SYNQ component describes a session-bar button, while IA §6.1/§7.4 specifies selection-based Ask/Cite and no side questions during independent sessions. IA owns the eventual interaction; Phase 0 builds neither version.
+8. PRODUCT.md still cites the external Product Document v3, and the external v4 document still names IA v3.0.1. Heika explicitly authorized reading v4 for the formulas; the repository's IA v4 owns routes and states.
 
 ## Domain edge policies
 
@@ -168,3 +170,79 @@ Reduced motion: all four durations are 0ms.
 ```
 
 Legacy redirects preserve search/hash. Known legacy session and deck IDs retain their course; unknown IDs fall back to Database Systems because legacy URLs contain no course. `/learn/new` leads to setup, `/practice/new` to the reference Path. The old Python course is outside the specified reference workspace and is not reconstructed. Old page files remain in git, but the app imports none of them.
+
+### 0.6 (final)
+
+```text
+npm run build
+assets/index-Dk5DVI2A.css 66.36 kB | gzip: 33.53 kB
+assets/index-CJ3S3QQK.js 227.91 kB | gzip: 72.64 kB
+✓ built in 1.16s
+
+npm test
+ℹ tests 20
+ℹ pass 20
+ℹ fail 0
+RUN v4.1.12
+Test Files 3 passed (3)
+Tests 75 passed (75)
+
+node scripts/check-copy.mjs
+Copy checks passed: 30 references across 33 source files; plural, interpolation and accessibility labels verified.
+
+node scripts/check-production.mjs
+Production exclusion passed: 42 bundled modules, no src/dev modules; 1 chunks match the production build; 3 assets contain no fixture signatures.
+
+Reference calculation
+Normalization: Your 85 · SYNQ 55 · +30 · Gap found
+
+Development browser
+Routes: 17 headings and 11 redirects passed; citation hash preserved.
+Development browser: all four fixtures set the requested workspace state.
+reference dark 1440px: background rgb(14, 19, 48); self-hosted UI font; no horizontal overflow
+reference dark 375px: background rgb(14, 19, 48); self-hosted UI font; no horizontal overflow
+reference light 1440px: background rgb(244, 245, 251); self-hosted UI font; no horizontal overflow
+reference light 375px: background rgb(244, 245, 251); self-hosted UI font; no horizontal overflow
+empty-course dark 1440px: background rgb(14, 19, 48); self-hosted UI font; no horizontal overflow
+empty-course dark 375px: background rgb(14, 19, 48); self-hosted UI font; no horizontal overflow
+empty-course light 1440px: background rgb(244, 245, 251); self-hosted UI font; no horizontal overflow
+empty-course light 375px: background rgb(244, 245, 251); self-hosted UI font; no horizontal overflow
+Reduced motion: all four durations are 0ms.
+
+Production preview browser
+Routes: 17 headings and 11 redirects passed; citation hash preserved.
+Production browser: no development fixture hook.
+reference dark 1440px: background rgb(14, 19, 48); self-hosted UI font; no horizontal overflow
+reference dark 375px: background rgb(14, 19, 48); self-hosted UI font; no horizontal overflow
+reference light 1440px: background rgb(244, 245, 251); self-hosted UI font; no horizontal overflow
+reference light 375px: background rgb(244, 245, 251); self-hosted UI font; no horizontal overflow
+Reduced motion: all four durations are 0ms.
+```
+
+## Reproduce the fixture checks
+
+Run `npm run dev`, then use the browser console, not a product control:
+
+```js
+await window.__SYNQ_DEV_FIXTURE__.load('empty-course');
+await window.__SYNQ_DEV_FIXTURE__.load('exam-in-3-days');
+await window.__SYNQ_DEV_FIXTURE__.load('after-exam');
+await window.__SYNQ_DEV_FIXTURE__.load('source-failed');
+await window.__SYNQ_DEV_FIXTURE__.load(null); // restore the reference workspace
+```
+
+The hook calls the workspace provider's state setter. The dynamic import and the hook are under `import.meta.env.DEV`. The production graph check verifies the module itself is absent, compares the inspected chunk to the actual `dist` chunk, and scans emitted text assets. The production browser separately checks that the hook is undefined.
+
+## Final captures and pre-flight
+
+The app intentionally shows **only Home**, not a designed Home screen. Reference and empty-course images therefore look identical; the browser check separately verifies the loaded state. Both themes use the same heading hierarchy. No controls, estimates, status marks or source claims are rendered in this phase.
+
+| State | Dark 1440 | Dark 375 | Light 1440 | Light 375 |
+|---|---|---|---|---|
+| Reference | [capture](phase-0-screenshots/checkpoint/reference-dark-1440.png) | [capture](phase-0-screenshots/checkpoint/reference-dark-375.png) | [capture](phase-0-screenshots/checkpoint/reference-light-1440.png) | [capture](phase-0-screenshots/checkpoint/reference-light-375.png) |
+| Empty course | [capture](phase-0-screenshots/checkpoint/empty-course-dark-1440.png) | [capture](phase-0-screenshots/checkpoint/empty-course-dark-375.png) | [capture](phase-0-screenshots/checkpoint/empty-course-light-1440.png) | [capture](phase-0-screenshots/checkpoint/empty-course-light-375.png) |
+| Production | [capture](phase-0-screenshots/production/reference-dark-1440.png) | [capture](phase-0-screenshots/production/reference-dark-375.png) | [capture](phase-0-screenshots/production/reference-light-1440.png) | [capture](phase-0-screenshots/production/reference-light-375.png) |
+
+TASTE §5: the heading is the sole focal element; the primary-action rule is inapplicable to the explicit heading-only phase. There is no header stack, tactile information card, border, accent bar, decorative mark, forbidden visible copy, debug UI or repeated action. Both widths/themes have no horizontal overflow; reduced-motion durations are zero. Status/calibration/citation UI awaits its designated phase. The fixtures have no production module or browser hook.
+
+**Checkpoint: stop here.** Do not start Phase 1, merge, push or open a PR until Heika approves.

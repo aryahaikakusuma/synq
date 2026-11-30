@@ -88,6 +88,30 @@ try {
   assert.equal(await evaluate('location.hash'), '#p21');
   await navigate('/', en.screens.home);
   console.log(`Routes: ${screenRoutes.length} headings and ${redirectRoutes.length} redirects passed; citation hash preserved.`);
+  const production = process.env.SYNQ_CHECK_PRODUCTION === '1';
+  if (production) {
+    assert.equal(await evaluate('typeof window.__SYNQ_DEV_FIXTURE__'), 'undefined');
+    console.log('Production browser: no development fixture hook.');
+  } else {
+    await evaluate(`new Promise(resolve => {
+      const ready = () => window.__SYNQ_DEV_FIXTURE__ ? resolve() : requestAnimationFrame(ready); ready();
+    })`);
+    for (const name of ['empty-course', 'exam-in-3-days', 'after-exam', 'source-failed']) {
+      const result = await evaluate(`window.__SYNQ_DEV_FIXTURE__.load('${name}').then(state => {
+        const course = state.courses.find(entry => entry.id === state.activeCourseId);
+        const today = new Date();
+        const days = course.exams.length ? Math.round((Date.parse(course.exams[0].date + 'T00:00:00Z') - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000) : null;
+        return { concepts: course.concepts.length, days, failed: course.sources.some(source => source.status === 'failed') };
+      })`);
+      if (name === 'empty-course') assert.equal(result.concepts, 0);
+      if (name === 'exam-in-3-days') assert.equal(result.days, 3);
+      if (name === 'after-exam') assert.equal(result.days, -1);
+      if (name === 'source-failed') assert.equal(result.failed, true);
+    }
+    console.log('Development browser: all four fixtures set the requested workspace state.');
+  }
+  for (const state of production ? ['reference'] : ['reference', 'empty-course']) {
+    if (!production) await evaluate(`window.__SYNQ_DEV_FIXTURE__.load(${state === 'reference' ? 'null' : "'empty-course'"})`);
   for (const theme of ['dark', 'light']) {
     await evaluate(`document.documentElement.dataset.theme = '${theme}'`);
     for (const [width, height] of [[1440, 900], [375, 812]]) {
@@ -99,9 +123,10 @@ try {
       assert.equal(style.overflow, false);
       const { data } = await call('Page.captureScreenshot', { format: 'png' });
       mkdirSync(output, { recursive: true });
-      writeFileSync(resolve(output, `${theme}-${width}.png`), Buffer.from(data, 'base64'));
-      console.log(`${theme} ${width}px: background ${style.background}; self-hosted UI font; no horizontal overflow`);
+      writeFileSync(resolve(output, `${state}-${theme}-${width}.png`), Buffer.from(data, 'base64'));
+      console.log(`${state} ${theme} ${width}px: background ${style.background}; self-hosted UI font; no horizontal overflow`);
     }
+  }
   }
   await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   assert.deepEqual(await evaluate(`['--motion-fast', '--motion-base', '--motion-reveal', '--motion-stagger'].map(token => getComputedStyle(document.documentElement).getPropertyValue(token).trim())`), ['0ms', '0ms', '0ms', '0ms']);
